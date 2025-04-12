@@ -126,7 +126,7 @@ const Index = () => {
       </main>
       
       <footer className="mt-12 pb-8 text-center text-sm text-gray-500">
-        <p>IMUD - Instagram Mutual Detector</p>
+        <p>Instagram Mutual Detector</p>
         <p className="mt-1">Your data is processed locally and never leaves your device.</p>
       </footer>
     </div>

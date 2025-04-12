@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Instagram } from 'lucide-react';
+import { Users } from 'lucide-react';
 
 interface NavbarProps {
   uploadMode: 'zip' | 'individual';
@@ -12,9 +12,8 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
     <header className="w-full bg-white shadow-sm py-4 px-6 mb-8 sticky top-0 z-10">
       <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center">
         <div className="flex items-center mb-4 sm:mb-0">
-          <Instagram className="h-6 w-6 text-instagram-purple mr-2" />
-          <h1 className="text-2xl font-bold gradient-text">IMUD</h1>
-          <span className="ml-3 text-sm text-gray-500">Instagram Mutual Detector</span>
+          <Users className="h-6 w-6 text-purple-500 mr-2" />
+          <h1 className="text-2xl font-bold gradient-text">Instagram Mutual Detector</h1>
         </div>
 
         <div className="flex border bg-secondary rounded-lg overflow-hidden">
