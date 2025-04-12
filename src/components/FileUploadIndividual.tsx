@@ -1,6 +1,6 @@
 
 import React, { useCallback, useState } from 'react';
-import { Upload, X } from 'lucide-react';
+import { Upload, X, FileJson } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -18,7 +18,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
     if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
       toast({
         title: "Invalid file type",
-        description: "Please upload JSON files",
+        description: "Please upload JSON files from Instagram data export",
         variant: "destructive",
       });
       return;
@@ -54,7 +54,6 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
   const renderFileUploadSection = (
     fileType: 'followers' | 'following',
     file: File | null,
-    setFile: (file: File | null) => void,
     expectedFileName: string
   ) => {
     const handleDragEnter = (e: React.DragEvent) => {
@@ -105,6 +104,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
             <button
               onClick={() => clearFile(fileType)}
               className="text-gray-500 hover:text-red-500"
+              aria-label="Clear file"
             >
               <X size={18} />
             </button>
@@ -140,21 +140,25 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
   return (
     <Card className="max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>Upload Individual JSON Files</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <FileJson className="h-5 w-5 text-primary" />
+          Upload Individual JSON Files
+        </CardTitle>
       </CardHeader>
       <CardContent>
         {renderFileUploadSection(
           'followers',
           followersFile,
-          setFollowersFile,
           'followers_1.json'
         )}
         {renderFileUploadSection(
           'following',
           followingFile,
-          setFollowingFile,
           'following.json'
         )}
+        <div className="text-xs text-gray-500 mt-2 text-center">
+          <p>Files must match Instagram's data export format</p>
+        </div>
       </CardContent>
       <CardFooter>
         <Button 

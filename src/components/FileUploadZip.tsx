@@ -1,6 +1,6 @@
 
 import React, { useCallback, useState } from 'react';
-import { Upload, X } from 'lucide-react';
+import { Upload, X, FileJson } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -43,7 +43,7 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
       } else {
         toast({
           title: "Invalid file type",
-          description: "Please upload a ZIP file",
+          description: "Please upload a ZIP file from Instagram data export",
           variant: "destructive",
         });
       }
@@ -52,7 +52,17 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      const selectedFile = e.target.files[0];
+      
+      if (selectedFile.type === 'application/zip' || selectedFile.name.endsWith('.zip')) {
+        setFile(selectedFile);
+      } else {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a ZIP file from Instagram data export",
+          variant: "destructive",
+        });
+      }
     }
   };
 
@@ -69,7 +79,10 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
   return (
     <Card className="max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>Upload Instagram Data ZIP</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <FileJson className="h-5 w-5 text-primary" />
+          Upload Instagram Data ZIP
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <div
@@ -97,6 +110,7 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
               <button
                 onClick={clearFile}
                 className="text-gray-500 hover:text-red-500"
+                aria-label="Clear file"
               >
                 <X size={20} />
               </button>

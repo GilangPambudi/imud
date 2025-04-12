@@ -1,10 +1,10 @@
 
 // Instagram data types
 export interface InstagramFollower {
-  string_list_data: StringListData[];
+  string_list_data: FollowerStringListData[];
 }
 
-export interface StringListData {
+export interface FollowerStringListData {
   href: string;
   value: string;
   timestamp: number;
@@ -12,8 +12,14 @@ export interface StringListData {
 
 export interface InstagramFollowing {
   relationships_following: {
-    string_list_data: StringListData[];
+    string_list_data: FollowingStringListData[];
   };
+}
+
+export interface FollowingStringListData {
+  href: string;
+  value: string;
+  timestamp: number;
 }
 
 // Processed data types

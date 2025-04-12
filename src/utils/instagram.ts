@@ -2,12 +2,47 @@
 import { 
   InstagramFollower, 
   InstagramFollowing, 
-  UserData 
+  UserData,
+  FollowerStringListData,
+  FollowingStringListData
 } from "@/types/instagram";
 
+// Validate followers data structure
+const isValidFollowersData = (data: any): data is InstagramFollower => {
+  return (
+    data && 
+    Array.isArray(data.string_list_data) && 
+    data.string_list_data.every((item: any) => 
+      item && 
+      typeof item.value === 'string' && 
+      typeof item.href === 'string' && 
+      typeof item.timestamp === 'number'
+    )
+  );
+};
+
+// Validate following data structure
+const isValidFollowingData = (data: any): data is InstagramFollowing => {
+  return (
+    data && 
+    data.relationships_following && 
+    Array.isArray(data.relationships_following.string_list_data) && 
+    data.relationships_following.string_list_data.every((item: any) => 
+      item && 
+      typeof item.value === 'string' && 
+      typeof item.href === 'string' && 
+      typeof item.timestamp === 'number'
+    )
+  );
+};
+
 // Parse the followers JSON file
-export const parseFollowers = (data: InstagramFollower): UserData[] => {
-  return data.string_list_data.map(follower => ({
+export const parseFollowers = (data: any): UserData[] => {
+  if (!isValidFollowersData(data)) {
+    throw new Error('Invalid followers data format');
+  }
+
+  return data.string_list_data.map((follower: FollowerStringListData) => ({
     username: follower.value,
     href: follower.href,
     timestamp: follower.timestamp,
@@ -16,8 +51,12 @@ export const parseFollowers = (data: InstagramFollower): UserData[] => {
 };
 
 // Parse the following JSON file
-export const parseFollowing = (data: InstagramFollowing): UserData[] => {
-  return data.relationships_following.string_list_data.map(following => ({
+export const parseFollowing = (data: any): UserData[] => {
+  if (!isValidFollowingData(data)) {
+    throw new Error('Invalid following data format');
+  }
+
+  return data.relationships_following.string_list_data.map((following: FollowingStringListData) => ({
     username: following.value,
     href: following.href,
     timestamp: following.timestamp,
@@ -59,17 +98,24 @@ export const extractFilesFromZip = async (zipFile: File): Promise<{
     for (const file of files) {
       const content = await file.async("blob");
       
-      if (file.name.includes("followers_1.json")) {
+      // Look specifically for the Instagram data export structure
+      if (file.name.includes("followers_1.json") || 
+          file.name.includes("connections/followers_and_following/followers_1.json")) {
         followersFile = new File([content], "followers_1.json", { type: "application/json" });
-      } else if (file.name.includes("following.json")) {
+      } else if (file.name.includes("following.json") || 
+                file.name.includes("connections/followers_and_following/following.json")) {
         followingFile = new File([content], "following.json", { type: "application/json" });
       }
+    }
+    
+    if (!followersFile || !followingFile) {
+      throw new Error("Required Instagram data files not found in ZIP. Please ensure the ZIP contains followers_1.json and following.json files.");
     }
     
     return { followersFile, followingFile };
   } catch (error) {
     console.error("Error extracting ZIP:", error);
-    throw new Error("Failed to extract files from ZIP");
+    throw new Error(error instanceof Error ? error.message : "Failed to extract files from ZIP");
   }
 };
 
@@ -83,7 +129,7 @@ export const readFileAsJSON = async (file: File): Promise<any> => {
         const json = JSON.parse(event.target?.result as string);
         resolve(json);
       } catch (error) {
-        reject(new Error("Invalid JSON file"));
+        reject(new Error("Invalid JSON file. Please ensure you're uploading proper Instagram data export files."));
       }
     };
     
