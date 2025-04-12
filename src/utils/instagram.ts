@@ -10,13 +10,17 @@ import {
 // Validate followers data structure
 const isValidFollowersData = (data: any): data is InstagramFollower => {
   return (
-    data && 
-    Array.isArray(data.string_list_data) && 
-    data.string_list_data.every((item: any) => 
+    Array.isArray(data) && 
+    data.every((item: any) => 
       item && 
-      typeof item.value === 'string' && 
-      typeof item.href === 'string' && 
-      typeof item.timestamp === 'number'
+      Array.isArray(item.string_list_data) && 
+      item.string_list_data.length > 0 &&
+      item.string_list_data.every((stringItem: any) =>
+        stringItem && 
+        typeof stringItem.value === 'string' && 
+        typeof stringItem.href === 'string' && 
+        typeof stringItem.timestamp === 'number'
+      )
     )
   );
 };
@@ -26,12 +30,17 @@ const isValidFollowingData = (data: any): data is InstagramFollowing => {
   return (
     data && 
     data.relationships_following && 
-    Array.isArray(data.relationships_following.string_list_data) && 
-    data.relationships_following.string_list_data.every((item: any) => 
+    Array.isArray(data.relationships_following) && 
+    data.relationships_following.every((item: any) => 
       item && 
-      typeof item.value === 'string' && 
-      typeof item.href === 'string' && 
-      typeof item.timestamp === 'number'
+      Array.isArray(item.string_list_data) && 
+      item.string_list_data.length > 0 &&
+      item.string_list_data.every((stringItem: any) =>
+        stringItem && 
+        typeof stringItem.value === 'string' && 
+        typeof stringItem.href === 'string' && 
+        typeof stringItem.timestamp === 'number'
+      )
     )
   );
 };
@@ -42,12 +51,15 @@ export const parseFollowers = (data: any): UserData[] => {
     throw new Error('Invalid followers data format');
   }
 
-  return data.string_list_data.map((follower: FollowerStringListData) => ({
-    username: follower.value,
-    href: follower.href,
-    timestamp: follower.timestamp,
-    formattedDate: formatTimestamp(follower.timestamp)
-  }));
+  return data.map((item: any) => {
+    const follower = item.string_list_data[0];
+    return {
+      username: follower.value,
+      href: follower.href,
+      timestamp: follower.timestamp,
+      formattedDate: formatTimestamp(follower.timestamp)
+    };
+  });
 };
 
 // Parse the following JSON file
@@ -56,12 +68,15 @@ export const parseFollowing = (data: any): UserData[] => {
     throw new Error('Invalid following data format');
   }
 
-  return data.relationships_following.string_list_data.map((following: FollowingStringListData) => ({
-    username: following.value,
-    href: following.href,
-    timestamp: following.timestamp,
-    formattedDate: formatTimestamp(following.timestamp)
-  }));
+  return data.relationships_following.map((item: any) => {
+    const following = item.string_list_data[0];
+    return {
+      username: following.value,
+      href: following.href,
+      timestamp: following.timestamp,
+      formattedDate: formatTimestamp(following.timestamp)
+    };
+  });
 };
 
 // Find users who are not following back
