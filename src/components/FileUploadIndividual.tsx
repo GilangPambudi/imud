@@ -1,0 +1,172 @@
+
+import React, { useCallback, useState } from 'react';
+import { Upload, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+
+interface FileUploadIndividualProps {
+  onFilesUploaded: (followersFile: File, followingFile: File) => void;
+}
+
+const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUploaded }) => {
+  const [followersFile, setFollowersFile] = useState<File | null>(null);
+  const [followingFile, setFollowingFile] = useState<File | null>(null);
+  const { toast } = useToast();
+
+  const validateAndSetFile = (file: File, fileType: 'followers' | 'following') => {
+    if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload JSON files",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (fileType === 'followers') {
+      setFollowersFile(file);
+    } else {
+      setFollowingFile(file);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, fileType: 'followers' | 'following') => {
+    if (e.target.files && e.target.files[0]) {
+      validateAndSetFile(e.target.files[0], fileType);
+    }
+  };
+
+  const clearFile = (fileType: 'followers' | 'following') => {
+    if (fileType === 'followers') {
+      setFollowersFile(null);
+    } else {
+      setFollowingFile(null);
+    }
+  };
+
+  const handleSubmit = () => {
+    if (followersFile && followingFile) {
+      onFilesUploaded(followersFile, followingFile);
+    }
+  };
+
+  const renderFileUploadSection = (
+    fileType: 'followers' | 'following',
+    file: File | null,
+    setFile: (file: File | null) => void,
+    expectedFileName: string
+  ) => {
+    const handleDragEnter = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        validateAndSetFile(e.dataTransfer.files[0], fileType);
+      }
+    };
+
+    return (
+      <div
+        className="border-2 border-dashed rounded-md p-4 text-center mb-4"
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+      >
+        {file ? (
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <div className="mr-3 p-2 bg-gray-100 rounded-md">
+                <Upload size={18} className="text-gray-500" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-medium">{file.name}</p>
+                <p className="text-xs text-gray-500">
+                  {(file.size / 1024).toFixed(2)} KB
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => clearFile(fileType)}
+              className="text-gray-500 hover:text-red-500"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        ) : (
+          <div>
+            <p className="text-sm font-medium mb-1">
+              {fileType === 'followers' ? 'Followers JSON File' : 'Following JSON File'}
+            </p>
+            <p className="text-xs text-gray-500 mb-2">
+              Expected file name: {expectedFileName}
+            </p>
+            <div>
+              <label htmlFor={`${fileType}-upload`} className="inline-block">
+                <span className="bg-primary text-white px-3 py-1 rounded-md text-sm cursor-pointer hover:bg-primary/90 transition-colors">
+                  Select File
+                </span>
+                <input
+                  id={`${fileType}-upload`}
+                  type="file"
+                  accept=".json"
+                  onChange={(e) => handleFileChange(e, fileType)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <Card className="max-w-md mx-auto">
+      <CardHeader>
+        <CardTitle>Upload Individual JSON Files</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {renderFileUploadSection(
+          'followers',
+          followersFile,
+          setFollowersFile,
+          'followers_1.json'
+        )}
+        {renderFileUploadSection(
+          'following',
+          followingFile,
+          setFollowingFile,
+          'following.json'
+        )}
+      </CardContent>
+      <CardFooter>
+        <Button 
+          onClick={handleSubmit} 
+          disabled={!followersFile || !followingFile} 
+          className="w-full"
+        >
+          Process Files
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+};
+
+export default FileUploadIndividual;

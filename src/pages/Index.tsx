@@ -1,12 +1,134 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+
+import React, { useState } from 'react';
+import Navbar from '@/components/Navbar';
+import FileUploadZip from '@/components/FileUploadZip';
+import FileUploadIndividual from '@/components/FileUploadIndividual';
+import ResultsTable from '@/components/ResultsTable';
+import LoadingIndicator from '@/components/LoadingIndicator';
+import { UserData } from '@/types/instagram';
+import { 
+  extractFilesFromZip, 
+  findNonFollowers, 
+  parseFollowers, 
+  parseFollowing, 
+  readFileAsJSON 
+} from '@/utils/instagram';
+import { useToast } from '@/hooks/use-toast';
+import { Card } from '@/components/ui/card';
 
 const Index = () => {
+  const [uploadMode, setUploadMode] = useState<'zip' | 'individual'>('zip');
+  const [nonFollowers, setNonFollowers] = useState<UserData[] | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { toast } = useToast();
+
+  const handleReset = () => {
+    setNonFollowers(null);
+  };
+
+  const processFiles = async (followersFile: File, followingFile: File) => {
+    try {
+      setIsProcessing(true);
+
+      // Read JSON files
+      const followersData = await readFileAsJSON(followersFile);
+      const followingData = await readFileAsJSON(followingFile);
+
+      // Parse JSON data
+      const followers = parseFollowers(followersData);
+      const following = parseFollowing(followingData);
+
+      // Find non-followers
+      const nonFollowersList = findNonFollowers(following, followers);
+
+      setNonFollowers(nonFollowersList);
+      
+      toast({
+        title: "Analysis Complete",
+        description: `Found ${nonFollowersList.length} accounts that don't follow you back`,
+      });
+    } catch (error) {
+      console.error("Processing error:", error);
+      toast({
+        title: "Error Processing Files",
+        description: error instanceof Error ? error.message : "Unknown error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleZipUploaded = async (zipFile: File) => {
+    try {
+      setIsProcessing(true);
+      
+      const { followersFile, followingFile } = await extractFilesFromZip(zipFile);
+      
+      if (!followersFile || !followingFile) {
+        throw new Error("Required files not found in the ZIP archive");
+      }
+      
+      await processFiles(followersFile, followingFile);
+    } catch (error) {
+      console.error("ZIP processing error:", error);
+      toast({
+        title: "Error Processing ZIP",
+        description: error instanceof Error ? error.message : "Unknown error occurred",
+        variant: "destructive",
+      });
+      setIsProcessing(false);
+    }
+  };
+
+  const handleFilesUploaded = async (followersFile: File, followingFile: File) => {
+    await processFiles(followersFile, followingFile);
+  };
+
+  const renderContent = () => {
+    if (isProcessing) {
+      return <LoadingIndicator />;
+    }
+
+    if (nonFollowers !== null) {
+      return <ResultsTable users={nonFollowers} onReset={handleReset} />;
+    }
+
+    return uploadMode === 'zip' ? (
+      <FileUploadZip onZipUploaded={handleZipUploaded} />
+    ) : (
+      <FileUploadIndividual onFilesUploaded={handleFilesUploaded} />
+    );
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-gray-50">
+      <Navbar uploadMode={uploadMode} setUploadMode={setUploadMode} />
+      
+      <main className="container mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto">
+          {nonFollowers === null && (
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold mb-2">
+                Instagram Mutual Unfollow Detector
+              </h2>
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                Find out which Instagram accounts you follow that don't follow you back.
+                Upload your Instagram data export files to get started.
+              </p>
+            </div>
+          )}
+          
+          <Card className={`bg-white shadow-sm rounded-lg overflow-hidden ${nonFollowers !== null ? 'p-0' : 'p-6'}`}>
+            {renderContent()}
+          </Card>
+        </div>
+      </main>
+      
+      <footer className="mt-12 pb-8 text-center text-sm text-gray-500">
+        <p>IMUD - Instagram Mutual Unfollow Detector</p>
+        <p className="mt-1">Your data is processed locally and never leaves your device.</p>
+      </footer>
     </div>
   );
 };
