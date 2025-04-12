@@ -110,7 +110,7 @@ const Index = () => {
           {nonFollowers === null && (
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold mb-2">
-                Instagram Mutual Unfollow Detector
+                Instagram Mutual Detector
               </h2>
               <p className="text-gray-600 max-w-2xl mx-auto">
                 Find out which Instagram accounts you follow that don't follow you back.
@@ -126,7 +126,7 @@ const Index = () => {
       </main>
       
       <footer className="mt-12 pb-8 text-center text-sm text-gray-500">
-        <p>IMUD - Instagram Mutual Unfollow Detector</p>
+        <p>IMUD - Instagram Mutual Detector</p>
         <p className="mt-1">Your data is processed locally and never leaves your device.</p>
       </footer>
     </div>

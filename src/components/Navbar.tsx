@@ -14,7 +14,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
         <div className="flex items-center mb-4 sm:mb-0">
           <Instagram className="h-6 w-6 text-instagram-purple mr-2" />
           <h1 className="text-2xl font-bold gradient-text">IMUD</h1>
-          <span className="ml-3 text-sm text-gray-500">Instagram Mutual Unfollow Detector</span>
+          <span className="ml-3 text-sm text-gray-500">Instagram Mutual Detector</span>
         </div>
 
         <div className="flex border bg-secondary rounded-lg overflow-hidden">
