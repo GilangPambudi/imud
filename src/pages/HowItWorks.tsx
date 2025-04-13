@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { Card } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Settings, 
   User, 
@@ -30,73 +29,81 @@ const HowItWorks = () => {
             <Step
               number={1}
               title="Open Instagram Settings"
-              description="Open your Instagram app or website and go to Settings. Click on 'Accounts Centre'."
+              description="Open Instagram, tap the hamburger menu in the top right"
               icon={<Settings className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              imageUrl="/lovable-uploads/376a86cb-f292-4405-a34c-82017d469cfe.png"
             />
             
             <Step
               number={2}
-              title="Navigate to Your Information"
-              description="Scroll down in the Accounts Centre and click on 'Your Information and Permissions'."
+              title="Go to Accounts Centre"
+              description="Click on 'Accounts Centre' under your account settings"
               icon={<Info className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              imageUrl="/lovable-uploads/fceb6b79-efbd-46bf-ac09-953d6e478620.png"
             />
             
             <Step
               number={3}
-              title="Download Your Information"
-              description="Click on 'Download Your Information' option."
-              icon={<Download className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              title="Navigate to Your Information"
+              description="Scroll down and click on 'Your Information and Permissions'"
+              icon={<User className="h-8 w-8 text-purple-500" />}
+              imageUrl="/lovable-uploads/2b054716-f5d8-423d-a89b-d8fde7545738.png"
             />
             
             <Step
               number={4}
-              title="Transfer Information"
-              description="Click on 'Download or Transfer Information'."
-              icon={<FileJson className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              title="Download Your Information"
+              description="Click on 'Download your information'"
+              icon={<Download className="h-8 w-8 text-purple-500" />}
+              imageUrl="/lovable-uploads/48dfb682-1ee5-4716-942f-eb9366265cf1.png"
             />
             
             <Step
               number={5}
-              title="Select Information"
-              description="Click 'Some of your information' to customize your download."
-              icon={<User className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              title="Transfer Information"
+              description="Click on 'Download or transfer information'"
+              icon={<FileJson className="h-8 w-8 text-purple-500" />}
+              imageUrl="/lovable-uploads/9247f09e-2d8b-49f5-b279-7eb7e15b3184.png"
             />
             
             <Step
               number={6}
-              title="Select Followers and Following"
-              description="Scroll down, select 'Followers' and 'Following', then click 'Next'."
+              title="Select Information"
+              description="Click 'Some of your information' to customize your download"
               icon={<Check className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              imageUrl="/lovable-uploads/dfd203ed-d8a6-4af6-ad0d-85708ff5bcdb.png"
             />
             
             <Step
               number={7}
-              title="Download to Device"
-              description="Choose 'Download to device' as your transfer method."
-              icon={<Download className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              title="Select Followers and Following"
+              description="Scroll down, select 'Followers and Following', then click 'Next'"
+              icon={<User className="h-8 w-8 text-purple-500" />}
+              imageUrl="/lovable-uploads/783712a2-fddb-4b00-b3b8-54449370113f.png"
             />
             
             <Step
               number={8}
-              title="Configure Download Settings"
-              description="Change date range to 'All time' and format to 'JSON'."
-              icon={<Calendar className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              title="Download to Device"
+              description="Choose 'Download to device' as your transfer method"
+              icon={<Download className="h-8 w-8 text-purple-500" />}
+              imageUrl="/lovable-uploads/b01525b8-f30d-43a4-84fb-b850d2db9999.png"
             />
             
             <Step
               number={9}
-              title="Authenticate and Download"
-              description="Input your Instagram password to complete the download. Wait for the file to be prepared."
+              title="Configure Download Settings"
+              description="Set date range to 'All time' and format to 'JSON'"
+              icon={<Calendar className="h-8 w-8 text-purple-500" />}
+              imageUrl="/lovable-uploads/f77afa2a-2172-4340-8cf6-4bab1fc46034.png"
+            />
+            
+            <Step
+              number={10}
+              title="Wait for Download"
+              description="Input your Instagram password and wait for the file to be prepared"
               icon={<Key className="h-8 w-8 text-purple-500" />}
-              imageUrl="/placeholder.svg"
+              imageUrl="/lovable-uploads/69c8475b-de16-4573-9735-fb88e83022cf.png"
             />
           </div>
 
@@ -114,7 +121,6 @@ const HowItWorks = () => {
   );
 };
 
-// Step component for each instruction
 const Step = ({ 
   number, 
   title, 
@@ -159,4 +165,3 @@ const Step = ({
 };
 
 export default HowItWorks;
-
