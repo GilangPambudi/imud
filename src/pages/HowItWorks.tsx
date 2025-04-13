@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Card } from '@/components/ui/card';
+import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { 
   Settings, 
   User, 
@@ -150,13 +151,12 @@ const Step = ({
           </div>
           <p className="text-gray-600 mb-4">{description}</p>
           <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
-            <div className="aspect-w-16 aspect-h-9">
-              <img 
-                src={imageUrl} 
-                alt={`Step ${number}: ${title}`} 
-                className="w-full h-64 object-cover object-center"
-              />
-            </div>
+            <img 
+              src={imageUrl} 
+              alt={`Step ${number}: ${title}`} 
+              className="w-full object-contain mx-auto"
+              style={{ maxHeight: "500px" }}
+            />
           </div>
         </div>
       </div>
