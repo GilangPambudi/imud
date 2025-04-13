@@ -78,7 +78,7 @@ const HowItWorks = () => {
               title="Select Followers and Following"
               description="Scroll down, select 'Followers and Following', then click 'Next'"
               icon={<User className="h-8 w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/f77afa2a-2172-4340-8cf6-4bab1fc46034.png"
+              imageUrl="/lovable-uploads/69c8475b-de16-4573-9735-fb88e83022cf.png"
             />
             
             <Step
