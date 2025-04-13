@@ -100,7 +100,7 @@ const HowItWorks = () => {
             <Step
               number={10}
               title="Wait for Download"
-              description="Input your Instagram password and wait for the file to be prepared"
+              description="Wait for the Download button, you will get notification from email when the file is ready."
               icon={<Key className="h-8 w-8 text-purple-500" />}
               imageUrl="/lovable-uploads/48dfb682-1ee5-4716-942f-eb9366265cf1.png"
             />
