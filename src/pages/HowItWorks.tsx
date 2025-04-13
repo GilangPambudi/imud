@@ -62,7 +62,7 @@ const HowItWorks = () => {
               title="Transfer Information"
               description="Click on 'Download or transfer information'"
               icon={<FileJson className="h-8 w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/48dfb682-1ee5-4716-942f-eb9366265cf1.png"
+              imageUrl="/lovable-uploads/376a86cb-f292-4405-a34c-82017d469cfe.png"
             />
             
             <Step
