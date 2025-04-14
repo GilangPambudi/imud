@@ -37,7 +37,6 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
                 className="flex items-center text-gray-600 hover:text-purple-500 transition-colors"
               >
                 <HelpCircle className="h-4 w-4 mr-1" />
-                <span className="text-xs">How It Works</span>
               </Link>
               
               <button 
