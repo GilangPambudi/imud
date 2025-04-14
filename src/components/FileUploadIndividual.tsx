@@ -4,6 +4,7 @@ import { Upload, X, FileJson } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface FileUploadIndividualProps {
   onFilesUploaded: (followersFile: File, followingFile: File) => void;
@@ -13,6 +14,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
   const [followersFile, setFollowersFile] = useState<File | null>(null);
   const [followingFile, setFollowingFile] = useState<File | null>(null);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
 
   const validateAndSetFile = (file: File, fileType: 'followers' | 'following') => {
     if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
@@ -82,7 +84,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
 
     return (
       <div
-        className="border-2 border-dashed rounded-md p-4 text-center mb-4"
+        className="border-2 border-dashed rounded-md p-3 md:p-4 text-center mb-3 md:mb-4"
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
@@ -91,11 +93,11 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
         {file ? (
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <div className="mr-3 p-2 bg-gray-100 rounded-md">
-                <Upload size={18} className="text-gray-500" />
+              <div className="mr-2 md:mr-3 p-1 md:p-2 bg-gray-100 rounded-md">
+                <Upload size={isMobile ? 16 : 18} className="text-gray-500" />
               </div>
               <div className="text-left">
-                <p className="text-sm font-medium">{file.name}</p>
+                <p className="text-xs md:text-sm font-medium">{file.name}</p>
                 <p className="text-xs text-gray-500">
                   {(file.size / 1024).toFixed(2)} KB
                 </p>
@@ -106,12 +108,12 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
               className="text-gray-500 hover:text-red-500"
               aria-label="Clear file"
             >
-              <X size={18} />
+              <X size={isMobile ? 16 : 18} />
             </button>
           </div>
         ) : (
           <div>
-            <p className="text-sm font-medium mb-1">
+            <p className="text-xs md:text-sm font-medium mb-1">
               {fileType === 'followers' ? 'Followers JSON File' : 'Following JSON File'}
             </p>
             <p className="text-xs text-gray-500 mb-2">
@@ -119,7 +121,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
             </p>
             <div>
               <label htmlFor={`${fileType}-upload`} className="inline-block">
-                <span className="bg-primary text-white px-3 py-1 rounded-md text-sm cursor-pointer hover:bg-primary/90 transition-colors">
+                <span className="bg-primary text-white px-2 md:px-3 py-1 md:py-1.5 rounded-md text-xs md:text-sm cursor-pointer hover:bg-primary/90 transition-colors">
                   Select File
                 </span>
                 <input
@@ -139,9 +141,9 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
 
   return (
     <Card className="max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileJson className="h-5 w-5 text-primary" />
+      <CardHeader className="pb-2 md:pb-4">
+        <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+          <FileJson className="h-4 w-4 md:h-5 md:w-5 text-primary" />
           Upload Individual JSON Files
         </CardTitle>
       </CardHeader>
@@ -164,7 +166,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
         <Button 
           onClick={handleSubmit} 
           disabled={!followersFile || !followingFile} 
-          className="w-full"
+          className="w-full text-xs md:text-sm py-1.5 md:py-2"
         >
           Process Files
         </Button>

@@ -15,12 +15,14 @@ import {
 } from '@/utils/instagram';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const Index = () => {
   const [uploadMode, setUploadMode] = useState<'zip' | 'individual'>('zip');
   const [nonFollowers, setNonFollowers] = useState<UserData[] | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
 
   const handleReset = () => {
     setNonFollowers(null);
@@ -105,27 +107,27 @@ const Index = () => {
     <div className="min-h-screen bg-gray-50">
       <Navbar uploadMode={uploadMode} setUploadMode={setUploadMode} />
       
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-6 md:py-8">
         <div className="max-w-4xl mx-auto">
           {nonFollowers === null && (
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold mb-2">
+            <div className="text-center mb-6 md:mb-8 px-2">
+              <h2 className="text-xl md:text-2xl font-bold mb-2">
                 Instagram Mutual Detector
               </h2>
-              <p className="text-gray-600 max-w-2xl mx-auto">
+              <p className="text-gray-600 text-sm md:text-base max-w-2xl mx-auto">
                 Find out which Instagram accounts you follow that don't follow you back.
                 Upload your Instagram data export files to get started.
               </p>
             </div>
           )}
           
-          <Card className={`bg-white shadow-sm rounded-lg overflow-hidden ${nonFollowers !== null ? 'p-0' : 'p-6'}`}>
+          <Card className={`bg-white shadow-sm rounded-lg overflow-hidden ${nonFollowers !== null ? 'p-0' : 'p-4 md:p-6'}`}>
             {renderContent()}
           </Card>
         </div>
       </main>
       
-      <footer className="mt-12 pb-8 text-center text-sm text-gray-500">
+      <footer className="mt-8 md:mt-12 pb-6 md:pb-8 text-center text-xs md:text-sm text-gray-500">
         <p>Instagram Mutual Detector</p>
         <p className="mt-1">Your data is processed locally and never leaves your device.</p>
       </footer>

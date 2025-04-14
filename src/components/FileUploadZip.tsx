@@ -4,6 +4,7 @@ import { Upload, X, FileJson } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface FileUploadZipProps {
   onZipUploaded: (file: File) => void;
@@ -13,6 +14,7 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -78,15 +80,15 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
 
   return (
     <Card className="max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileJson className="h-5 w-5 text-primary" />
+      <CardHeader className="pb-2 md:pb-4">
+        <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+          <FileJson className="h-4 w-4 md:h-5 md:w-5 text-primary" />
           Upload Instagram Data ZIP
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div
-          className={`border-2 border-dashed rounded-md p-6 text-center ${
+          className={`border-2 border-dashed rounded-md p-3 md:p-6 text-center ${
             isDragging ? 'border-primary bg-primary/5' : 'border-gray-300'
           }`}
           onDragEnter={handleDragEnter}
@@ -97,11 +99,11 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
           {file ? (
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <div className="mr-4 p-2 bg-gray-100 rounded-md">
-                  <Upload size={20} className="text-gray-500" />
+                <div className="mr-3 md:mr-4 p-1 md:p-2 bg-gray-100 rounded-md">
+                  <Upload size={isMobile ? 16 : 20} className="text-gray-500" />
                 </div>
                 <div className="text-left">
-                  <p className="text-sm font-medium">{file.name}</p>
+                  <p className="text-xs md:text-sm font-medium">{file.name}</p>
                   <p className="text-xs text-gray-500">
                     {(file.size / 1024).toFixed(2)} KB
                   </p>
@@ -112,24 +114,24 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
                 className="text-gray-500 hover:text-red-500"
                 aria-label="Clear file"
               >
-                <X size={20} />
+                <X size={isMobile ? 16 : 20} />
               </button>
             </div>
           ) : (
             <div>
               <Upload
-                size={32}
-                className="mx-auto mb-4 text-gray-400"
+                size={isMobile ? 24 : 32}
+                className="mx-auto mb-2 md:mb-4 text-gray-400"
               />
-              <p className="text-sm font-medium mb-1">
+              <p className="text-xs md:text-sm font-medium mb-1">
                 Drag and drop your Instagram ZIP file
               </p>
-              <p className="text-xs text-gray-500 mb-4">
+              <p className="text-xs text-gray-500 mb-3 md:mb-4">
                 Should contain connections/followers_and_following folder
               </p>
               <div>
                 <label htmlFor="zip-upload" className="inline-block">
-                  <span className="bg-primary text-white px-4 py-2 rounded-md text-sm cursor-pointer hover:bg-primary/90 transition-colors">
+                  <span className="bg-primary text-white px-3 md:px-4 py-1.5 md:py-2 rounded-md text-xs md:text-sm cursor-pointer hover:bg-primary/90 transition-colors">
                     Select ZIP File
                   </span>
                   <input
@@ -149,7 +151,7 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
         <Button 
           onClick={handleSubmit} 
           disabled={!file} 
-          className="w-full"
+          className="w-full text-xs md:text-sm py-1.5 md:py-2"
         >
           Process ZIP File
         </Button>
