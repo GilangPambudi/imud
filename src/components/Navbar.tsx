@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Users, HelpCircle, Menu, X, ArrowLeft } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Button } from '@/components/ui/button';
 
 interface NavbarProps {
   uploadMode: 'zip' | 'individual';
@@ -66,36 +67,49 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
             </div>
           ) : (
             <div className="flex items-center">
-              <Link
-                to="/how"
-                className="mr-4 flex items-center text-gray-600 hover:text-purple-500 transition-colors"
-              >
-                <HelpCircle className="h-5 w-5 mr-1" />
-                <span>How It Works</span>
-              </Link>
+              {isHowPage ? (
+                <Button
+                  onClick={handleBackClick}
+                  className="flex items-center text-gray-600 hover:text-purple-500 transition-colors"
+                  variant="outline"
+                >
+                  <ArrowLeft size={16} className="mr-1" />
+                  <span>Back to Home</span>
+                </Button>
+              ) : (
+                <>
+                  <Link
+                    to="/how"
+                    className="mr-4 flex items-center text-gray-600 hover:text-purple-500 transition-colors"
+                  >
+                    <HelpCircle className="h-5 w-5 mr-1" />
+                    <span>How It Works</span>
+                  </Link>
 
-              <div className="flex border bg-secondary rounded-lg overflow-hidden">
-                <button
-                  onClick={() => setUploadMode('zip')}
-                  className={`px-4 py-1.5 text-sm ${
-                    uploadMode === 'zip'
-                      ? 'bg-primary text-white'
-                      : 'bg-transparent text-gray-600 hover:bg-gray-100'
-                  } transition-colors duration-200`}
-                >
-                  Upload ZIP
-                </button>
-                <button
-                  onClick={() => setUploadMode('individual')}
-                  className={`px-4 py-1.5 text-sm ${
-                    uploadMode === 'individual'
-                      ? 'bg-primary text-white'
-                      : 'bg-transparent text-gray-600 hover:bg-gray-100'
-                  } transition-colors duration-200`}
-                >
-                  Upload Individual Files
-                </button>
-              </div>
+                  <div className="flex border bg-secondary rounded-lg overflow-hidden">
+                    <button
+                      onClick={() => setUploadMode('zip')}
+                      className={`px-4 py-1.5 text-sm ${
+                        uploadMode === 'zip'
+                          ? 'bg-primary text-white'
+                          : 'bg-transparent text-gray-600 hover:bg-gray-100'
+                      } transition-colors duration-200`}
+                    >
+                      Upload ZIP
+                    </button>
+                    <button
+                      onClick={() => setUploadMode('individual')}
+                      className={`px-4 py-1.5 text-sm ${
+                        uploadMode === 'individual'
+                          ? 'bg-primary text-white'
+                          : 'bg-transparent text-gray-600 hover:bg-gray-100'
+                      } transition-colors duration-200`}
+                    >
+                      Upload Individual Files
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
