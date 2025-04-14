@@ -1,8 +1,9 @@
 
 import React, { useState } from 'react';
-import { Users, HelpCircle, Menu, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Users, HelpCircle, Menu, X, ArrowLeft } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Button } from '@/components/ui/button';
 
 interface NavbarProps {
   uploadMode: 'zip' | 'individual';
@@ -12,9 +13,16 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHowPage = location.pathname === '/how';
 
   const toggleMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const handleBackClick = () => {
+    navigate('/');
   };
 
   return (
@@ -34,57 +42,80 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
             <div className="flex items-center space-x-2">
               <Link
                 to="/how"
-                className="flex items-center text-gray-600 hover:text-purple-500 transition-colors"
+                className={`flex items-center text-gray-600 hover:text-purple-500 transition-colors ${isHowPage ? 'hidden' : 'block'}`}
               >
                 <HelpCircle className="h-4 w-4 mr-1" />
               </Link>
               
-              <button 
-                onClick={toggleMenu}
-                className="p-2 text-gray-600"
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
+              {isHowPage ? (
+                <button 
+                  onClick={handleBackClick}
+                  className="p-2 text-gray-600"
+                  aria-label="Go back to home"
+                >
+                  <ArrowLeft size={20} />
+                </button>
+              ) : (
+                <button 
+                  onClick={toggleMenu}
+                  className="p-2 text-gray-600"
+                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                >
+                  {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex items-center">
-              <Link
-                to="/how"
-                className="mr-4 flex items-center text-gray-600 hover:text-purple-500 transition-colors"
-              >
-                <HelpCircle className="h-5 w-5 mr-1" />
-                <span>How It Works</span>
-              </Link>
+              {isHowPage ? (
+                <Button
+                  onClick={handleBackClick}
+                  className="flex items-center text-gray-600 hover:text-purple-500 transition-colors"
+                  variant="outline"
+                >
+                  <ArrowLeft size={16} className="mr-1" />
+                  <span>Back to Home</span>
+                </Button>
+              ) : (
+                <>
+                  <Link
+                    to="/how"
+                    className="mr-4 flex items-center text-gray-600 hover:text-purple-500 transition-colors"
+                  >
+                    <HelpCircle className="h-5 w-5 mr-1" />
+                    <span>How It Works</span>
+                  </Link>
 
-              <div className="flex border bg-secondary rounded-lg overflow-hidden">
-                <button
-                  onClick={() => setUploadMode('zip')}
-                  className={`px-4 py-1.5 text-sm ${
-                    uploadMode === 'zip'
-                      ? 'bg-primary text-white'
-                      : 'bg-transparent text-gray-600 hover:bg-gray-100'
-                  } transition-colors duration-200`}
-                >
-                  Upload ZIP
-                </button>
-                <button
-                  onClick={() => setUploadMode('individual')}
-                  className={`px-4 py-1.5 text-sm ${
-                    uploadMode === 'individual'
-                      ? 'bg-primary text-white'
-                      : 'bg-transparent text-gray-600 hover:bg-gray-100'
-                  } transition-colors duration-200`}
-                >
-                  Upload Individual Files
-                </button>
-              </div>
+                  <div className="flex border bg-secondary rounded-lg overflow-hidden">
+                    <button
+                      onClick={() => setUploadMode('zip')}
+                      className={`px-4 py-1.5 text-sm ${
+                        uploadMode === 'zip'
+                          ? 'bg-primary text-white'
+                          : 'bg-transparent text-gray-600 hover:bg-gray-100'
+                      } transition-colors duration-200`}
+                    >
+                      Upload ZIP
+                    </button>
+                    <button
+                      onClick={() => setUploadMode('individual')}
+                      className={`px-4 py-1.5 text-sm ${
+                        uploadMode === 'individual'
+                          ? 'bg-primary text-white'
+                          : 'bg-transparent text-gray-600 hover:bg-gray-100'
+                      } transition-colors duration-200`}
+                    >
+                      Upload Individual Files
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
 
-        {/* Mobile menu */}
-        {isMobile && mobileMenuOpen && (
+        {/* Mobile menu - only show if on index page */}
+        {isMobile && mobileMenuOpen && !isHowPage && (
           <div className="mt-4 pb-2 border-t pt-2">
             <div className="flex flex-col space-y-3">              
               <div className="flex flex-col space-y-2 border bg-secondary rounded-lg overflow-hidden p-1">
