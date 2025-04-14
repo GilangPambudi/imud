@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Card } from '@/components/ui/card';
+import Navbar from '@/components/Navbar'; // Tambahkan impor Navbar
 import { 
   Settings, 
   User, 
@@ -16,6 +17,7 @@ import { Link } from 'react-router-dom';
 const HowItWorks = () => {
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navbar uploadMode="zip" setUploadMode={() => {}} /> {/* Tambahkan Navbar */}
       <div className="container mx-auto px-4 py-8 md:py-12">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8 md:mb-10">

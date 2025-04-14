@@ -6,6 +6,7 @@ import FileUploadIndividual from '@/components/FileUploadIndividual';
 import ResultsTable from '@/components/ResultsTable';
 import LoadingIndicator from '@/components/LoadingIndicator';
 import { UserData } from '@/types/instagram';
+import { Link } from 'react-router-dom';
 import { 
   extractFilesFromZip, 
   findNonFollowers, 
@@ -129,7 +130,7 @@ const Index = () => {
       
       <footer className="mt-8 md:mt-12 pb-6 md:pb-8 text-center text-xs md:text-sm text-gray-500">
         <p>Instagram Mutual Detector</p>
-        <p className="mt-1">Your data is processed locally and never leaves your device.</p>
+        <p className="mt-1">Your data is processed locally.</p>
       </footer>
     </div>
   );

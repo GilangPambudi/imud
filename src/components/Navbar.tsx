@@ -27,7 +27,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
               alt="Logo"
               className="h-5 w-5 md:h-6 md:w-6 mr-2 hidden md:block"
             />
-            <h1 className="text-sm md:text-2xl font-bold gradient-text">Instagram Mutual Detector</h1>
+            <Link to="/" className="text-sm md:text-2xl font-bold gradient-text">Instagram Mutual Detector</Link>
           </div>
 
           {isMobile ? (
