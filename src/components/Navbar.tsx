@@ -25,13 +25,21 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
             <img
               src="/lovable-uploads/logo.png"
               alt="Logo"
-              className="h-5 w-5 md:h-6 md:w-6 mr-2"
+              className="h-5 w-5 md:h-6 md:w-6 mr-2 hidden md:block"
             />
-            <h1 className="text-lg md:text-2xl font-bold gradient-text">Instagram Mutual Detector</h1>
+            <h1 className="text-sm md:text-2xl font-bold gradient-text">Instagram Mutual Detector</h1>
           </div>
 
           {isMobile ? (
-            <div className="flex items-center">
+            <div className="flex items-center space-x-2">
+              <Link
+                to="/how"
+                className="flex items-center text-gray-600 hover:text-purple-500 transition-colors"
+              >
+                <HelpCircle className="h-4 w-4 mr-1" />
+                <span className="text-xs">How It Works</span>
+              </Link>
+              
               <button 
                 onClick={toggleMenu}
                 className="p-2 text-gray-600"
@@ -79,16 +87,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
         {/* Mobile menu */}
         {isMobile && mobileMenuOpen && (
           <div className="mt-4 pb-2 border-t pt-2">
-            <div className="flex flex-col space-y-3">
-              <Link
-                to="/how"
-                className="flex items-center text-gray-600 hover:text-purple-500 transition-colors py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <HelpCircle className="h-5 w-5 mr-2" />
-                <span>How It Works</span>
-              </Link>
-              
+            <div className="flex flex-col space-y-3">              
               <div className="flex flex-col space-y-2 border bg-secondary rounded-lg overflow-hidden p-1">
                 <button
                   onClick={() => {
