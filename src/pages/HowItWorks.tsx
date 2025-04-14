@@ -34,7 +34,7 @@ const HowItWorks = () => {
               title="Open Instagram Settings"
               description="Open Instagram, tap the hamburger menu in the top right"
               icon={<Settings className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/9247f09e-2d8b-49f5-b279-7eb7e15b3184.png"
+              imageUrl="/lovable-uploads/1.png"
             />
             
             <Step
@@ -42,7 +42,7 @@ const HowItWorks = () => {
               title="Go to Accounts Centre"
               description="Click on 'Accounts Centre' under your account settings"
               icon={<Info className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/dfd203ed-d8a6-4af6-ad0d-85708ff5bcdb.png"
+              imageUrl="/lovable-uploads/2.png"
             />
             
             <Step
@@ -50,7 +50,7 @@ const HowItWorks = () => {
               title="Navigate to Your Information"
               description="Scroll down and click on 'Your Information and Permissions'"
               icon={<User className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/783712a2-fddb-4b00-b3b8-54449370113f.png"
+              imageUrl="/lovable-uploads/3.png"
             />
             
             <Step
@@ -58,7 +58,7 @@ const HowItWorks = () => {
               title="Download Your Information"
               description="Click on 'Download your information'"
               icon={<Download className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/f77afa2a-2172-4340-8cf6-4bab1fc46034.png"
+              imageUrl="/lovable-uploads/4.png"
             />
             
             <Step
@@ -66,7 +66,7 @@ const HowItWorks = () => {
               title="Transfer Information"
               description="Click on 'Download or transfer information'"
               icon={<FileJson className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/376a86cb-f292-4405-a34c-82017d469cfe.png"
+              imageUrl="/lovable-uploads/5.png"
             />
             
             <Step
@@ -74,7 +74,7 @@ const HowItWorks = () => {
               title="Select Information"
               description="Click 'Some of your information' to customize your download"
               icon={<Check className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/fceb6b79-efbd-46bf-ac09-953d6e478620.png"
+              imageUrl="/lovable-uploads/6.png"
             />
             
             <Step
@@ -82,7 +82,7 @@ const HowItWorks = () => {
               title="Select Followers and Following"
               description="Scroll down, select 'Followers and Following', then click 'Next'"
               icon={<User className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/f77afa2a-2172-4340-8cf6-4bab1fc46034.png"
+              imageUrl="/lovable-uploads/7.png"
             />
             
             <Step
@@ -90,7 +90,7 @@ const HowItWorks = () => {
               title="Download to Device"
               description="Choose 'Download to device' as your transfer method"
               icon={<Download className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/b01525b8-f30d-43a4-84fb-b850d2db9999.png"
+              imageUrl="/lovable-uploads/8.png"
             />
             
             <Step
@@ -98,7 +98,7 @@ const HowItWorks = () => {
               title="Configure Download Settings"
               description="Set date range to 'All time' and format to 'JSON'"
               icon={<Calendar className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/2b054716-f5d8-423d-a89b-d8fde7545738.png"
+              imageUrl="/lovable-uploads/9.png"
             />
             
             <Step
@@ -106,7 +106,7 @@ const HowItWorks = () => {
               title="Wait for Download"
               description="Wait for the Download button, you will get notification from email when the file is ready."
               icon={<Key className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/48dfb682-1ee5-4716-942f-eb9366265cf1.png"
+              imageUrl="/lovable-uploads/10.png"
             />
           </div>
 
