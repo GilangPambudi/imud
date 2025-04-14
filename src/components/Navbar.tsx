@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
-import { Users, HelpCircle, Menu, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Users, HelpCircle, Menu, X, ArrowLeft } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface NavbarProps {
@@ -12,9 +12,16 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHowPage = location.pathname === '/how';
 
   const toggleMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const handleBackClick = () => {
+    navigate('/');
   };
 
   return (
@@ -34,18 +41,28 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
             <div className="flex items-center space-x-2">
               <Link
                 to="/how"
-                className="flex items-center text-gray-600 hover:text-purple-500 transition-colors"
+                className={`flex items-center text-gray-600 hover:text-purple-500 transition-colors ${isHowPage ? 'hidden' : 'block'}`}
               >
                 <HelpCircle className="h-4 w-4 mr-1" />
               </Link>
               
-              <button 
-                onClick={toggleMenu}
-                className="p-2 text-gray-600"
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
+              {isHowPage ? (
+                <button 
+                  onClick={handleBackClick}
+                  className="p-2 text-gray-600"
+                  aria-label="Go back to home"
+                >
+                  <ArrowLeft size={20} />
+                </button>
+              ) : (
+                <button 
+                  onClick={toggleMenu}
+                  className="p-2 text-gray-600"
+                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                >
+                  {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex items-center">
@@ -83,8 +100,8 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
           )}
         </div>
 
-        {/* Mobile menu */}
-        {isMobile && mobileMenuOpen && (
+        {/* Mobile menu - only show if on index page */}
+        {isMobile && mobileMenuOpen && !isHowPage && (
           <div className="mt-4 pb-2 border-t pt-2">
             <div className="flex flex-col space-y-3">              
               <div className="flex flex-col space-y-2 border bg-secondary rounded-lg overflow-hidden p-1">
