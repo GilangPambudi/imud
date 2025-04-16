@@ -21,6 +21,16 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { SortField, SortOrder, UserData, ViewMode } from '@/types/instagram';
 import { useToast } from '@/hooks/use-toast';
 
@@ -216,22 +226,20 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
         </CardContent>
       </Card>
 
-      {isModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-            <h2 className="text-lg font-semibold mb-4">Confirm Reset</h2>
-            <p className="text-sm text-gray-600 mb-6">Are you sure you want to reset?</p>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
-                Cancel
-              </Button>
-              <Button variant="destructive" size="sm" onClick={confirmReset}>
-                Confirm
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Reset</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to reset?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmReset}>Confirm</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };
