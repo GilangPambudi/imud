@@ -5,7 +5,6 @@ import FileUploadZip from '@/components/FileUploadZip';
 import FileUploadIndividual from '@/components/FileUploadIndividual';
 import ResultsTable from '@/components/ResultsTable';
 import LoadingIndicator from '@/components/LoadingIndicator';
-import { UserData } from '@/types/instagram';
 import { Link } from 'react-router-dom';
 import { 
   extractFilesFromZip, 
@@ -16,6 +15,9 @@ import {
   readFileAsJSON 
 } from '@/utils/instagram';
 import { UserData, ViewMode } from '@/types/instagram';
+import { useToast } from '@/hooks/use-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Card } from '@/components/ui/card';
 
 const Index = () => {
   const [uploadMode, setUploadMode] = useState<'zip' | 'individual'>('zip');
