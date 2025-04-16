@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   Copy,
@@ -120,10 +121,10 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={handleReset}
-                className="text-sm sm:text-base flex items-center justify-center"
+                className="text-sm sm:text-base flex items-center justify-center transition-opacity hover:opacity-80"
               >
-                <Plus size={16} />
-                <span className="hidden sm:inline">New</span>
+                <Plus size={16} className="animate-fade-in" />
+                <span className="hidden sm:inline animate-fade-in">New</span>
               </Button>
               <Button
                 variant="outline"
@@ -143,13 +144,13 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
             onValueChange={(value) => value && onViewModeChange(value as ViewMode)}
             className="justify-start"
           >
-            <ToggleGroupItem value="non-followers" aria-label="Show non-followers">
-              <UserMinus className="mr-2" />
-              Non-Followers
+            <ToggleGroupItem value="non-followers" aria-label="Show non-followers" className="text-xs sm:text-base">
+              <UserMinus className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="whitespace-nowrap">Non-Followers</span>
             </ToggleGroupItem>
-            <ToggleGroupItem value="non-following" aria-label="Show non-following">
-              <UserPlus className="mr-2" />
-              Non-Following
+            <ToggleGroupItem value="non-following" aria-label="Show non-following" className="text-xs sm:text-base">
+              <UserPlus className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="whitespace-nowrap">Non-Following</span>
             </ToggleGroupItem>
           </ToggleGroup>
         </CardHeader>
@@ -181,7 +182,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
                     onClick={() => handleSort('timestamp')}
                   >
                     <div className="flex items-center">
-                      Following Since {getSortIcon('timestamp')}
+                      {viewMode === 'non-followers' ? 'Following Since' : 'Follower Since'} {getSortIcon('timestamp')}
                     </div>
                   </TableHead>
                 </TableRow>
