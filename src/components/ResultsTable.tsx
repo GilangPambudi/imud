@@ -5,10 +5,13 @@ import {
   ArrowDownAZ,
   ArrowUpAZ,
   ArrowDown01,
-  ArrowUp01
+  ArrowUp01,
+  UserPlus,
+  UserMinus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Table,
   TableBody,
@@ -17,19 +20,26 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
-import { SortField, SortOrder, UserData } from '@/types/instagram';
+import { SortField, SortOrder, UserData, ViewMode } from '@/types/instagram';
 import { useToast } from '@/hooks/use-toast';
 
 interface ResultsTableProps {
   users: UserData[];
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
   onReset: () => void;
 }
 
-const ResultsTable: React.FC<ResultsTableProps> = ({ users, onReset }) => {
+const ResultsTable: React.FC<ResultsTableProps> = ({ 
+  users, 
+  viewMode, 
+  onViewModeChange, 
+  onReset 
+}) => {
   const [sortField, setSortField] = useState<SortField>('username');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false); // State for modal visibility
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { toast } = useToast();
 
   const handleSort = (field: SortField) => {
@@ -79,12 +89,12 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ users, onReset }) => {
   };
 
   const handleReset = () => {
-    setIsModalOpen(true); // Open the modal
+    setIsModalOpen(true);
   };
 
   const confirmReset = () => {
-    setIsModalOpen(false); // Close the modal
-    onReset(); // Call the reset function
+    setIsModalOpen(false);
+    onReset();
   };
 
   const getSortIcon = (field: SortField) => {
@@ -100,29 +110,50 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ users, onReset }) => {
   return (
     <>
       <Card className="w-full">
-        <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
-          <CardTitle className="text-lg sm:text-xl">Non-Followers ({sortedUsers.length})</CardTitle>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleReset}
-              className="text-sm sm:text-base flex items-center justify-center"
-            >
-              <Plus size={16} />
-              <span className="hidden sm:inline">New</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={copyToClipboard}
-              className="text-sm sm:text-base flex items-center justify-center"
-            >
-              <Copy size={16} />
-              <span className="hidden sm:inline">Copy</span>
-            </Button>
+        <CardHeader className="flex flex-col gap-4 pb-2">
+          <div className="flex flex-row items-center justify-between">
+            <CardTitle className="text-lg sm:text-xl">
+              {viewMode === 'non-followers' ? 'Non-Followers' : 'Non-Following'} ({sortedUsers.length})
+            </CardTitle>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleReset}
+                className="text-sm sm:text-base flex items-center justify-center"
+              >
+                <Plus size={16} />
+                <span className="hidden sm:inline">New</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={copyToClipboard}
+                className="text-sm sm:text-base flex items-center justify-center"
+              >
+                <Copy size={16} />
+                <span className="hidden sm:inline">Copy</span>
+              </Button>
+            </div>
           </div>
+          
+          <ToggleGroup
+            type="single"
+            value={viewMode}
+            onValueChange={(value) => value && onViewModeChange(value as ViewMode)}
+            className="justify-start"
+          >
+            <ToggleGroupItem value="non-followers" aria-label="Show non-followers">
+              <UserMinus className="mr-2" />
+              Non-Followers
+            </ToggleGroupItem>
+            <ToggleGroupItem value="non-following" aria-label="Show non-following">
+              <UserPlus className="mr-2" />
+              Non-Following
+            </ToggleGroupItem>
+          </ToggleGroup>
         </CardHeader>
+
         <CardContent className="p-0">
           <div className="p-4">
             <input
@@ -184,7 +215,6 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ users, onReset }) => {
         </CardContent>
       </Card>
 
-      {/* Modal for Reset Confirmation */}
       {isModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-96">

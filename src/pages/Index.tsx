@@ -10,23 +10,25 @@ import { Link } from 'react-router-dom';
 import { 
   extractFilesFromZip, 
   findNonFollowers, 
+  findNonFollowing,
   parseFollowers, 
   parseFollowing, 
   readFileAsJSON 
 } from '@/utils/instagram';
-import { useToast } from '@/hooks/use-toast';
-import { Card } from '@/components/ui/card';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { UserData, ViewMode } from '@/types/instagram';
 
 const Index = () => {
   const [uploadMode, setUploadMode] = useState<'zip' | 'individual'>('zip');
   const [nonFollowers, setNonFollowers] = useState<UserData[] | null>(null);
+  const [nonFollowing, setNonFollowing] = useState<UserData[] | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('non-followers');
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const isMobile = useIsMobile();
 
   const handleReset = () => {
     setNonFollowers(null);
+    setNonFollowing(null);
   };
 
   const processFiles = async (followersFile: File, followingFile: File) => {
@@ -41,14 +43,16 @@ const Index = () => {
       const followers = parseFollowers(followersData);
       const following = parseFollowing(followingData);
 
-      // Find non-followers
+      // Find non-followers and non-following
       const nonFollowersList = findNonFollowers(following, followers);
+      const nonFollowingList = findNonFollowing(following, followers);
 
       setNonFollowers(nonFollowersList);
+      setNonFollowing(nonFollowingList);
       
       toast({
         title: "Analysis Complete",
-        description: `Found ${nonFollowersList.length} accounts that don't follow you back`,
+        description: `Found ${nonFollowersList.length} accounts that don't follow you back and ${nonFollowingList.length} accounts you don't follow back`,
       });
     } catch (error) {
       console.error("Processing error:", error);
@@ -93,8 +97,15 @@ const Index = () => {
       return <LoadingIndicator />;
     }
 
-    if (nonFollowers !== null) {
-      return <ResultsTable users={nonFollowers} onReset={handleReset} />;
+    if (nonFollowers !== null && nonFollowing !== null) {
+      return (
+        <ResultsTable 
+          users={viewMode === 'non-followers' ? nonFollowers : nonFollowing}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          onReset={handleReset}
+        />
+      );
     }
 
     return uploadMode === 'zip' ? (

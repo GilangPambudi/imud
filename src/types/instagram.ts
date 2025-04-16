@@ -40,3 +40,5 @@ export interface UserData {
 
 export type SortOrder = "asc" | "desc";
 export type SortField = "username" | "timestamp";
+export type ViewMode = "non-followers" | "non-following";
+

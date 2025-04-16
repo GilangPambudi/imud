@@ -1,4 +1,3 @@
-
 import { 
   InstagramFollower, 
   InstagramFollowing, 
@@ -82,8 +81,13 @@ export const parseFollowing = (data: any): UserData[] => {
 // Find users who are not following back
 export const findNonFollowers = (following: UserData[], followers: UserData[]): UserData[] => {
   const followerUsernames = new Set(followers.map(follower => follower.username));
-  
   return following.filter(user => !followerUsernames.has(user.username));
+};
+
+// Find users who you don't follow back
+export const findNonFollowing = (following: UserData[], followers: UserData[]): UserData[] => {
+  const followingUsernames = new Set(following.map(user => user.username));
+  return followers.filter(user => !followingUsernames.has(user.username));
 };
 
 // Format timestamp to a human-readable date
