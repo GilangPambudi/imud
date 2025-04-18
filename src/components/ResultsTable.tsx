@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
   Copy,
@@ -8,7 +7,8 @@ import {
   ArrowDown01,
   ArrowUp01,
   UserPlus,
-  UserMinus
+  UserMinus,
+  Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +51,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
   const { toast } = useToast();
 
   const handleSort = (field: SortField) => {
@@ -103,9 +104,12 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
     setIsModalOpen(true);
   };
 
-  const confirmReset = () => {
+  const confirmReset = async () => {
+    setIsResetting(true);
+    await new Promise(resolve => setTimeout(resolve, 800));
     setIsModalOpen(false);
     onReset();
+    setIsResetting(false);
   };
 
   const getSortIcon = (field: SortField) => {
@@ -235,8 +239,21 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmReset}>Confirm</AlertDialogAction>
+            <AlertDialogCancel disabled={isResetting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmReset}
+              disabled={isResetting}
+              className="gap-2"
+            >
+              {isResetting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Resetting...</span>
+                </>
+              ) : (
+                'Confirm'
+              )}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
