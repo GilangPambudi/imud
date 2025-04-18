@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   Copy,
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { SortField, SortOrder, UserData, ViewMode } from '@/types/instagram';
 import { useToast } from '@/hooks/use-toast';
+import { Progress } from '@/components/ui/progress';
 
 interface ResultsTableProps {
   users: UserData[];
@@ -52,6 +54,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+  const [progress, setProgress] = useState(0);
   const { toast } = useToast();
 
   const handleSort = (field: SortField) => {
@@ -106,7 +109,23 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
 
   const confirmReset = async () => {
     setIsResetting(true);
-    await new Promise(resolve => setTimeout(resolve, 800));
+    setProgress(0);
+    
+    // Simulate progress with animation
+    const interval = setInterval(() => {
+      setProgress(prev => {
+        const newProgress = prev + 10;
+        if (newProgress >= 100) {
+          clearInterval(interval);
+          return 100;
+        }
+        return newProgress;
+      });
+    }, 100);
+    
+    // Wait for animation to complete
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    
     setIsModalOpen(false);
     onReset();
     setIsResetting(false);
@@ -231,17 +250,31 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
       </Card>
 
       <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="sm:max-w-[425px] gap-4">
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Reset</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to reset?
             </AlertDialogDescription>
           </AlertDialogHeader>
+          
+          {isResetting && (
+            <div className="py-2">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium">Processing...</span>
+                <span className="text-sm font-medium">{progress}%</span>
+              </div>
+              <Progress value={progress} className="h-2 transition-all duration-300" />
+            </div>
+          )}
+          
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isResetting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={confirmReset}
+              onClick={(e) => {
+                e.preventDefault();
+                confirmReset();
+              }}
               disabled={isResetting}
               className="gap-2"
             >
