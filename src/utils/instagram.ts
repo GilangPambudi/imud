@@ -1,3 +1,4 @@
+
 import { 
   InstagramFollower, 
   InstagramFollowing, 
@@ -147,14 +148,14 @@ export const extractFilesFromZip = async (zipFile: File): Promise<{
     
     for (const file of files) {
       const content = await file.async("blob");
-      const filePath = file.name.toLowerCase();
+      const fileName = file.name.split('/').pop()?.toLowerCase() || '';
       
-      // Check for any JSON file with "followers_" in the name
-      if (filePath.includes("followers_") && filePath.endsWith(".json")) {
-        followersFiles.push(new File([content], file.name, { type: "application/json" }));
+      // Check for any JSON file with "followers_" in the name or specific followers files
+      if (fileName.includes('followers_') && fileName.endsWith('.json')) {
+        followersFiles.push(new File([content], fileName, { type: "application/json" }));
       } 
-      // Check for any JSON file named "following.json" regardless of directory
-      else if (filePath.endsWith("following.json")) {
+      // Look for "following.json" anywhere in the path
+      else if (fileName === 'following.json') {
         followingFile = new File([content], "following.json", { type: "application/json" });
       }
     }
@@ -167,6 +168,11 @@ export const extractFilesFromZip = async (zipFile: File): Promise<{
     }
     
     if (!followingFile) {
+      // Additional debugging to help identify the issue
+      console.log("All filenames:", files.map(f => {
+        const parts = f.name.split('/');
+        return parts[parts.length - 1];
+      }));
       throw new Error("Following JSON file not found in ZIP. Instagram data export should contain a file named 'following.json'.");
     }
     
