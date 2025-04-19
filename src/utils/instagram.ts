@@ -1,3 +1,4 @@
+
 import { 
   InstagramFollower, 
   InstagramFollowing, 
@@ -44,8 +45,8 @@ const isValidFollowingData = (data: any): data is InstagramFollowing => {
   );
 };
 
-// Parse the followers JSON file
-export const parseFollowers = (data: any): UserData[] => {
+// Parse a single followers JSON file
+export const parseFollowersFile = (data: any): UserData[] => {
   if (!isValidFollowersData(data)) {
     throw new Error('Invalid followers data format');
   }
@@ -59,6 +60,34 @@ export const parseFollowers = (data: any): UserData[] => {
       formattedDate: formatTimestamp(follower.timestamp)
     };
   });
+};
+
+// Parse multiple followers JSON files and merge them
+export const parseFollowers = (dataArray: any[]): UserData[] => {
+  // Process each file and merge results
+  const allFollowers = dataArray.flatMap(data => parseFollowersFile(data));
+  
+  // Remove duplicates based on username
+  const uniqueFollowers = removeDuplicatesByUsername(allFollowers);
+  
+  return uniqueFollowers;
+};
+
+// Helper function to remove duplicate users based on username
+const removeDuplicatesByUsername = (users: UserData[]): UserData[] => {
+  const uniqueMap = new Map<string, UserData>();
+  
+  // Add each user to the map, newer timestamps will overwrite older ones
+  users.forEach(user => {
+    const existingUser = uniqueMap.get(user.username);
+    
+    // Only overwrite if new timestamp is greater (more recent)
+    if (!existingUser || user.timestamp > existingUser.timestamp) {
+      uniqueMap.set(user.username, user);
+    }
+  });
+  
+  return Array.from(uniqueMap.values());
 };
 
 // Parse the following JSON file
@@ -102,7 +131,7 @@ export const formatTimestamp = (timestamp: number): string => {
 
 // Extract files from a ZIP archive
 export const extractFilesFromZip = async (zipFile: File): Promise<{ 
-  followersFile: File | null; 
+  followersFiles: File[]; 
   followingFile: File | null;
 }> => {
   const JSZip = (await import("jszip")).default;
@@ -111,27 +140,34 @@ export const extractFilesFromZip = async (zipFile: File): Promise<{
     const zip = await JSZip.loadAsync(zipFile);
     const files = Object.values(zip.files).filter(file => !file.dir);
     
-    let followersFile: File | null = null;
+    const followersFiles: File[] = [];
     let followingFile: File | null = null;
     
     for (const file of files) {
       const content = await file.async("blob");
+      const filePath = file.name.toLowerCase();
       
-      // Look specifically for the Instagram data export structure
-      if (file.name.includes("followers_1.json") || 
-          file.name.includes("connections/followers_and_following/followers_1.json")) {
-        followersFile = new File([content], "followers_1.json", { type: "application/json" });
-      } else if (file.name.includes("following.json") || 
-                file.name.includes("connections/followers_and_following/following.json")) {
+      // Look for followers files (pattern: followers_*.json)
+      if ((filePath.includes("followers_") && filePath.endsWith(".json")) || 
+          (filePath.includes("connections/followers_and_following/followers_") && filePath.endsWith(".json"))) {
+        followersFiles.push(new File([content], file.name, { type: "application/json" }));
+      } 
+      // Look for following file
+      else if (filePath.includes("following.json") || 
+              filePath.includes("connections/followers_and_following/following.json")) {
         followingFile = new File([content], "following.json", { type: "application/json" });
       }
     }
     
-    if (!followersFile || !followingFile) {
-      throw new Error("Required Instagram data files not found in ZIP. Please ensure the ZIP contains followers_1.json and following.json files.");
+    if (followersFiles.length === 0) {
+      throw new Error("No followers JSON files found in ZIP. Please ensure the ZIP contains at least one followers_*.json file.");
     }
     
-    return { followersFile, followingFile };
+    if (!followingFile) {
+      throw new Error("Following JSON file not found in ZIP. Please ensure the ZIP contains following.json file.");
+    }
+    
+    return { followersFiles, followingFile };
   } catch (error) {
     console.error("Error extracting ZIP:", error);
     throw new Error(error instanceof Error ? error.message : "Failed to extract files from ZIP");

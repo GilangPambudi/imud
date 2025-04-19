@@ -1,22 +1,22 @@
 
 import React, { useCallback, useState } from 'react';
-import { Upload, X, FileJson } from 'lucide-react';
+import { Upload, X, FileJson, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface FileUploadIndividualProps {
-  onFilesUploaded: (followersFile: File, followingFile: File) => void;
+  onFilesUploaded: (followersFiles: File[], followingFile: File) => void;
 }
 
 const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUploaded }) => {
-  const [followersFile, setFollowersFile] = useState<File | null>(null);
+  const [followersFiles, setFollowersFiles] = useState<File[]>([]);
   const [followingFile, setFollowingFile] = useState<File | null>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
 
-  const validateAndSetFile = (file: File, fileType: 'followers' | 'following') => {
+  const validateAndSetFollowersFile = (file: File) => {
     if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
       toast({
         title: "Invalid file type",
@@ -26,117 +26,83 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
       return;
     }
 
-    if (fileType === 'followers') {
-      setFollowersFile(file);
-    } else {
-      setFollowingFile(file);
+    setFollowersFiles(prev => [...prev, file]);
+  };
+
+  const validateAndSetFollowingFile = (file: File) => {
+    if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload JSON files from Instagram data export",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setFollowingFile(file);
+  };
+
+  const handleFollowersFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      Array.from(e.target.files).forEach(file => {
+        validateAndSetFollowersFile(file);
+      });
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, fileType: 'followers' | 'following') => {
+  const handleFollowingFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      validateAndSetFile(e.target.files[0], fileType);
+      validateAndSetFollowingFile(e.target.files[0]);
     }
   };
 
-  const clearFile = (fileType: 'followers' | 'following') => {
-    if (fileType === 'followers') {
-      setFollowersFile(null);
-    } else {
-      setFollowingFile(null);
-    }
+  const removeFollowersFile = (index: number) => {
+    setFollowersFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const clearFollowingFile = () => {
+    setFollowingFile(null);
   };
 
   const handleSubmit = () => {
-    if (followersFile && followingFile) {
-      onFilesUploaded(followersFile, followingFile);
+    if (followersFiles.length > 0 && followingFile) {
+      onFilesUploaded(followersFiles, followingFile);
     }
   };
 
-  const renderFileUploadSection = (
-    fileType: 'followers' | 'following',
-    file: File | null,
-    expectedFileName: string
-  ) => {
-    const handleDragEnter = (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
+  const handleFollowersDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
 
-    const handleDragLeave = (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      Array.from(e.dataTransfer.files).forEach(file => {
+        validateAndSetFollowersFile(file);
+      });
+    }
+  };
 
-    const handleDragOver = (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
+  const handleFollowingDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
 
-    const handleDrop = (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      validateAndSetFollowingFile(e.dataTransfer.files[0]);
+    }
+  };
 
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        validateAndSetFile(e.dataTransfer.files[0], fileType);
-      }
-    };
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
-    return (
-      <div
-        className="border-2 border-dashed rounded-md p-3 md:p-4 text-center mb-3 md:mb-4"
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-      >
-        {file ? (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <div className="mr-2 md:mr-3 p-1 md:p-2 bg-gray-100 rounded-md">
-                <Upload size={isMobile ? 16 : 18} className="text-gray-500" />
-              </div>
-              <div className="text-left">
-                <p className="text-xs md:text-sm font-medium">{file.name}</p>
-                <p className="text-xs text-gray-500">
-                  {(file.size / 1024).toFixed(2)} KB
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => clearFile(fileType)}
-              className="text-gray-500 hover:text-red-500"
-              aria-label="Clear file"
-            >
-              <X size={isMobile ? 16 : 18} />
-            </button>
-          </div>
-        ) : (
-          <div>
-            <p className="text-xs md:text-sm font-medium mb-1">
-              {fileType === 'followers' ? 'Followers JSON File' : 'Following JSON File'}
-            </p>
-            <p className="text-xs text-gray-500 mb-2">
-              Expected file name: {expectedFileName}
-            </p>
-            <div>
-              <label htmlFor={`${fileType}-upload`} className="inline-block">
-                <span className="bg-primary text-white px-2 md:px-3 py-1 md:py-1.5 rounded-md text-xs md:text-sm cursor-pointer hover:bg-primary/90 transition-colors">
-                  Select File
-                </span>
-                <input
-                  id={`${fileType}-upload`}
-                  type="file"
-                  accept=".json"
-                  onChange={(e) => handleFileChange(e, fileType)}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
-        )}
-      </div>
-    );
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   return (
@@ -148,16 +114,125 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {renderFileUploadSection(
-          'followers',
-          followersFile,
-          'followers_1.json'
-        )}
-        {renderFileUploadSection(
-          'following',
-          followingFile,
-          'following.json'
-        )}
+        {/* Followers files section */}
+        <div className="mb-4">
+          <div className="text-xs md:text-sm font-medium mb-1">
+            Followers JSON Files
+          </div>
+          <div className="text-xs text-gray-500 mb-2">
+            Upload one or more followers_*.json files
+          </div>
+          
+          <div
+            className="border-2 border-dashed rounded-md p-3 md:p-4 text-center mb-3"
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+            onDragOver={handleDragOver}
+            onDrop={handleFollowersDrop}
+          >
+            <label htmlFor="followers-upload" className="inline-block cursor-pointer">
+              <div className="flex flex-col items-center justify-center py-2">
+                <Upload size={isMobile ? 20 : 24} className="text-gray-400 mb-1" />
+                <span className="bg-primary text-white px-3 py-1.5 rounded-md text-xs md:text-sm hover:bg-primary/90 transition-colors">
+                  Select Followers Files
+                </span>
+              </div>
+              <input
+                id="followers-upload"
+                type="file"
+                accept=".json"
+                onChange={handleFollowersFileChange}
+                className="hidden"
+                multiple
+              />
+            </label>
+          </div>
+          
+          {followersFiles.length > 0 && (
+            <div className="mt-2 space-y-2">
+              {followersFiles.map((file, index) => (
+                <div key={`${file.name}-${index}`} className="flex items-center justify-between bg-gray-50 p-2 rounded-md">
+                  <div className="flex items-center">
+                    <div className="mr-2 md:mr-3 p-1 bg-gray-100 rounded-md">
+                      <FileJson size={isMobile ? 14 : 16} className="text-gray-500" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs md:text-sm font-medium truncate max-w-[180px]">{file.name}</p>
+                      <p className="text-xs text-gray-500">
+                        {(file.size / 1024).toFixed(1)} KB
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => removeFollowersFile(index)}
+                    className="text-gray-500 hover:text-red-500 p-1"
+                    aria-label="Remove file"
+                  >
+                    <X size={isMobile ? 14 : 16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        
+        {/* Following file section */}
+        <div>
+          <div className="text-xs md:text-sm font-medium mb-1">
+            Following JSON File
+          </div>
+          <div className="text-xs text-gray-500 mb-2">
+            Expected file name: following.json
+          </div>
+          
+          <div
+            className="border-2 border-dashed rounded-md p-3 md:p-4 text-center mb-3"
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+            onDragOver={handleDragOver}
+            onDrop={handleFollowingDrop}
+          >
+            {followingFile ? (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="mr-2 md:mr-3 p-1 md:p-2 bg-gray-100 rounded-md">
+                    <Upload size={isMobile ? 16 : 18} className="text-gray-500" />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-xs md:text-sm font-medium">{followingFile.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {(followingFile.size / 1024).toFixed(2)} KB
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={clearFollowingFile}
+                  className="text-gray-500 hover:text-red-500"
+                  aria-label="Clear file"
+                >
+                  <X size={isMobile ? 16 : 18} />
+                </button>
+              </div>
+            ) : (
+              <label htmlFor="following-upload" className="inline-block cursor-pointer">
+                <div className="flex flex-col items-center justify-center py-2">
+                  <Upload size={isMobile ? 20 : 24} className="text-gray-400 mb-1" />
+                  <span className="bg-primary text-white px-3 py-1.5 rounded-md text-xs md:text-sm hover:bg-primary/90 transition-colors">
+                    Select Following File
+                  </span>
+                </div>
+                <input
+                  id="following-upload"
+                  type="file"
+                  accept=".json"
+                  onChange={handleFollowingFileChange}
+                  className="hidden"
+                />
+              </label>
+            )}
+          </div>
+        </div>
+        
         <div className="text-xs text-gray-500 mt-2 text-center">
           <p>Files must match Instagram's data export format</p>
         </div>
@@ -165,7 +240,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
       <CardFooter>
         <Button 
           onClick={handleSubmit} 
-          disabled={!followersFile || !followingFile} 
+          disabled={followersFiles.length === 0 || !followingFile} 
           className="w-full text-xs md:text-sm py-1.5 md:py-2"
         >
           Process Files

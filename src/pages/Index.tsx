@@ -33,16 +33,20 @@ const Index = () => {
     setNonFollowing(null);
   };
 
-  const processFiles = async (followersFile: File, followingFile: File) => {
+  const processFiles = async (followersFiles: File[], followingFile: File) => {
     try {
       setIsProcessing(true);
 
-      // Read JSON files
-      const followersData = await readFileAsJSON(followersFile);
+      // Read and parse all followers files
+      const followersDataArray = await Promise.all(
+        followersFiles.map(async file => readFileAsJSON(file))
+      );
+      
+      // Read following file
       const followingData = await readFileAsJSON(followingFile);
 
-      // Parse JSON data
-      const followers = parseFollowers(followersData);
+      // Parse JSON data - merge all followers data from multiple files
+      const followers = parseFollowers(followersDataArray);
       const following = parseFollowing(followingData);
 
       // Find non-followers and non-following
@@ -72,13 +76,13 @@ const Index = () => {
     try {
       setIsProcessing(true);
       
-      const { followersFile, followingFile } = await extractFilesFromZip(zipFile);
+      const { followersFiles, followingFile } = await extractFilesFromZip(zipFile);
       
-      if (!followersFile || !followingFile) {
+      if (followersFiles.length === 0 || !followingFile) {
         throw new Error("Required files not found in the ZIP archive");
       }
       
-      await processFiles(followersFile, followingFile);
+      await processFiles(followersFiles, followingFile);
     } catch (error) {
       console.error("ZIP processing error:", error);
       toast({
@@ -90,8 +94,8 @@ const Index = () => {
     }
   };
 
-  const handleFilesUploaded = async (followersFile: File, followingFile: File) => {
-    await processFiles(followersFile, followingFile);
+  const handleFilesUploaded = async (followersFiles: File[], followingFile: File) => {
+    await processFiles(followersFiles, followingFile);
   };
 
   const renderContent = () => {
