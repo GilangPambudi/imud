@@ -127,7 +127,7 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
                 Drag and drop your Instagram ZIP file
               </p>
               <p className="text-xs text-gray-500 mb-3 md:mb-4">
-                Should contain following.json and followers_*.json files
+                Make sure the ZIP contains a "following.json" file
               </p>
               <div>
                 <label htmlFor="zip-upload" className="inline-block">

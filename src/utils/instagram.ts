@@ -1,4 +1,3 @@
-
 import { 
   InstagramFollower, 
   InstagramFollowing, 
@@ -140,24 +139,22 @@ export const extractFilesFromZip = async (zipFile: File): Promise<{
     const zip = await JSZip.loadAsync(zipFile);
     const files = Object.values(zip.files).filter(file => !file.dir);
     
-    const followersFiles: File[] = [];
-    let followingFile: File | null = null;
-    
     // Log the files for debugging
     console.log("Files in ZIP:", files.map(f => f.name));
+    
+    const followersFiles: File[] = [];
+    let followingFile: File | null = null;
     
     for (const file of files) {
       const content = await file.async("blob");
       const filePath = file.name.toLowerCase();
       
-      // More flexible path matching for followers files
-      if ((filePath.includes("followers_") && filePath.endsWith(".json")) || 
-          (filePath.includes("/followers_") && filePath.endsWith(".json"))) {
+      // Check for any JSON file with "followers_" in the name
+      if (filePath.includes("followers_") && filePath.endsWith(".json")) {
         followersFiles.push(new File([content], file.name, { type: "application/json" }));
       } 
-      // More flexible path matching for following file
-      else if (filePath.includes("following.json") || 
-              filePath.includes("/following.json")) {
+      // Check for any JSON file named "following.json" regardless of directory
+      else if (filePath.endsWith("following.json")) {
         followingFile = new File([content], "following.json", { type: "application/json" });
       }
     }
