@@ -147,7 +147,10 @@ const Index = () => {
       
       <footer className="mt-8 md:mt-12 pb-6 md:pb-8 text-center text-xs md:text-sm text-gray-500">
         <p>Instagram Mutual Detector</p>
-        <p className="mt-1">Your data is processed locally.</p>
+        <p className="mt-1">
+              Created by <a href="https://instagram.com/gilang.wib" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">@gilang.wib</a>
+            </p>
+        <p className="mt-1">Your data is processed locally and never leaves your device.</p>
       </footer>
     </div>
   );
