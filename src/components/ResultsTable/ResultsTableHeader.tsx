@@ -1,11 +1,10 @@
 
 import React from 'react';
-import { UserPlus, UserMinus } from 'lucide-react';
+import { UserPlus, UserMinus, Plus, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ViewMode } from '@/types/instagram';
-import { Copy } from 'lucide-react';
 
 interface ResultsTableHeaderProps {
   userCount: number;

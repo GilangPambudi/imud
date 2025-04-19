@@ -143,28 +143,34 @@ export const extractFilesFromZip = async (zipFile: File): Promise<{
     const followersFiles: File[] = [];
     let followingFile: File | null = null;
     
+    // Log the files for debugging
+    console.log("Files in ZIP:", files.map(f => f.name));
+    
     for (const file of files) {
       const content = await file.async("blob");
       const filePath = file.name.toLowerCase();
       
-      // Look for followers files (pattern: followers_*.json)
+      // More flexible path matching for followers files
       if ((filePath.includes("followers_") && filePath.endsWith(".json")) || 
-          (filePath.includes("connections/followers_and_following/followers_") && filePath.endsWith(".json"))) {
+          (filePath.includes("/followers_") && filePath.endsWith(".json"))) {
         followersFiles.push(new File([content], file.name, { type: "application/json" }));
       } 
-      // Look for following file
+      // More flexible path matching for following file
       else if (filePath.includes("following.json") || 
-              filePath.includes("connections/followers_and_following/following.json")) {
+              filePath.includes("/following.json")) {
         followingFile = new File([content], "following.json", { type: "application/json" });
       }
     }
     
+    console.log("Found followers files:", followersFiles.length);
+    console.log("Found following file:", followingFile ? "yes" : "no");
+    
     if (followersFiles.length === 0) {
-      throw new Error("No followers JSON files found in ZIP. Please ensure the ZIP contains at least one followers_*.json file.");
+      throw new Error("No followers JSON files found in ZIP. Instagram data export should contain files named 'followers_*.json'.");
     }
     
     if (!followingFile) {
-      throw new Error("Following JSON file not found in ZIP. Please ensure the ZIP contains following.json file.");
+      throw new Error("Following JSON file not found in ZIP. Instagram data export should contain a file named 'following.json'.");
     }
     
     return { followersFiles, followingFile };
