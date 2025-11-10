@@ -17,8 +17,10 @@ export default {
 			screens: {
 				'2xl': '1400px'
 			}
-		},
-		extend: {
+		},		extend: {
+			fontFamily: {
+				'sans': ['Figtree', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', '"Noto Sans"', 'sans-serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

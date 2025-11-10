@@ -31,17 +31,8 @@ const isValidFollowingData = (data: any): data is InstagramFollowing => {
     data && 
     data.relationships_following && 
     Array.isArray(data.relationships_following) && 
-    data.relationships_following.every((item: any) => 
-      item && 
-      Array.isArray(item.string_list_data) && 
-      item.string_list_data.length > 0 &&
-      item.string_list_data.every((stringItem: any) =>
-        stringItem && 
-        typeof stringItem.value === 'string' && 
-        typeof stringItem.href === 'string' && 
-        typeof stringItem.timestamp === 'number'
-      )
-    )
+    data.relationships_following.length > 0
+    // Removed strict validation since the format can be inconsistent
   );
 };
 
@@ -96,15 +87,29 @@ export const parseFollowing = (data: any): UserData[] => {
     throw new Error('Invalid following data format');
   }
 
-  return data.relationships_following.map((item: any) => {
-    const following = item.string_list_data[0];
-    return {
-      username: following.value,
-      href: following.href,
-      timestamp: following.timestamp,
-      formattedDate: formatTimestamp(following.timestamp)
-    };
-  });
+  return data.relationships_following
+    .filter((item: any) => {
+      // Filter out items that don't have proper string_list_data or have empty objects
+      return item && 
+             item.string_list_data && 
+             Array.isArray(item.string_list_data) &&
+             item.string_list_data.length > 0 &&
+             item.string_list_data[0] &&
+             (item.string_list_data[0].value || item.title);
+    })
+    .map((item: any) => {
+      const following = item.string_list_data[0];
+      
+      // Use title as fallback if value is missing
+      const username = following.value || item.title || 'unknown';
+      
+      return {
+        username: username,
+        href: following.href || `https://www.instagram.com/${username}`,
+        timestamp: following.timestamp || 0,
+        formattedDate: formatTimestamp(following.timestamp || 0)
+      };
+    });
 };
 
 // Find users who are not following back

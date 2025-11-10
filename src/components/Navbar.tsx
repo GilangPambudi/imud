@@ -26,7 +26,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
   };
 
   return (
-    <header className="w-full bg-white shadow-sm py-3 px-4 md:px-6 mb-4 md:mb-8 sticky top-0 z-10">
+    <header className="w-full bg-white shadow-sm py-4 px-4 md:px-6 sticky top-0 z-10">
       <div className="container mx-auto">
         <div className="flex justify-between items-center">
           <div className="flex items-center">

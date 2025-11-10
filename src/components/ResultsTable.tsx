@@ -12,7 +12,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Table,
@@ -175,7 +175,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
             type="single"
             value={viewMode}
             onValueChange={(value) => value && onViewModeChange(value as ViewMode)}
-            className="justify-start"
+            className="md:justify-start sm:justify-center"
           >
             <ToggleGroupItem value="non-followers" aria-label="Show non-followers" className="text-xs sm:text-base">
               <UserMinus className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
@@ -236,7 +236,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          {user.username}
+                          @{user.username}
                         </a>
                       </TableCell>
                       <TableCell>{user.formattedDate}</TableCell>
@@ -247,7 +247,48 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
             </Table>
           </div>
         </CardContent>
+        <CardFooter className="flex flex-col gap-4 pt-2">
+          <div className="flex flex-row items-center justify-between">
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleReset}
+                className="text-sm sm:text-base flex items-center justify-center transition-opacity hover:opacity-80"
+              >
+                <Plus size={16} className="animate-fade-in" />
+                <span className="hidden sm:inline animate-fade-in">New</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={copyToClipboard}
+                className="text-sm sm:text-base flex items-center justify-center"
+              >
+                <Copy size={16} />
+                <span className="hidden sm:inline">Copy</span>
+              </Button>
+            </div>
+          </div>
+
+          <ToggleGroup
+            type="single"
+            value={viewMode}
+            onValueChange={(value) => value && onViewModeChange(value as ViewMode)}
+            className="md:justify-start sm:justify-center"
+          >
+            <ToggleGroupItem value="non-followers" aria-label="Show non-followers" className="text-xs sm:text-base">
+              <UserMinus className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="whitespace-nowrap">Non-Followers</span>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="non-following" aria-label="Show non-following" className="text-xs sm:text-base">
+              <UserPlus className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="whitespace-nowrap">Non-Following</span>
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </CardFooter>
       </Card>
+      
 
       <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <AlertDialogContent className="sm:max-w-[425px] gap-4">
