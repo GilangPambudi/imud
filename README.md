@@ -1,73 +1,60 @@
-# Welcome to your Lovable project
+# Instagram Mutual Detector (imud)
 
-## Project info
+Find which Instagram accounts you follow that don’t follow you back, and which follow you that you don’t follow back. All processing is local in your browser.
 
-**URL**: https://lovable.dev/projects/650a433f-c3e8-41f8-bd94-b7d9fa9fb6e7
+Live: https://imud.vercel.app
 
-## How can I edit this code?
+## Features
+- Upload Instagram export ZIP or individual JSON files
+- Detect non-followers and non-following lists
+- Switch view modes
+- Fast, client-side only (no server upload)
+- Simple, responsive UI
 
-There are several ways of editing your application.
+## How It Works
+1. Download your Instagram data (Followers & Following, JSON format).
+2. Upload ZIP (or the followers + following JSON files).
+3. App parses, compares, and shows:
+   - Non-followers = accounts you follow but they don’t follow you.
+   - Non-following = accounts that follow you but you don’t follow them.
+4. Reset to start over.
 
-**Use Lovable**
+## Privacy
+Your files never leave your device. No external API calls for your data.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/650a433f-c3e8-41f8-bd94-b7d9fa9fb6e7) and start prompting.
+## Tech Stack
+React, Vite, TypeScript, Tailwind CSS, shadcn-ui/Radix, React Router, React Query (prepared), JSZip, lucide-react.
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+## Quick Start
+```bash
+git clone <REPO_URL>
+cd imud
+npm install
 npm run dev
+# visit http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+Build:
+```bash
+npm run build
+npm run preview
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Basic Structure
+- src/main.tsx: Entry
+- src/App.tsx: Providers + routes
+- src/pages/: Index, HowItWorks, NotFound
+- src/components/: UI components
+- src/utils/instagram: Parsing & diff logic
+- tailwind.config.ts / components.json: Styling & shadcn setup
 
-**Use GitHub Codespaces**
+## Contributing
+Keep imports using "@/..." aliases. Client-side only. Open an issue or discuss before large changes.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## License
+Private (add a license if open-sourcing).
 
-## What technologies are used for this project?
+## Author
+Created by @gilang.wib
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/650a433f-c3e8-41f8-bd94-b7d9fa9fb6e7) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes it is!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Need me to commit this README.md to the repo? Say: Commit README.
