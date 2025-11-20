@@ -51,10 +51,5 @@ npm run preview
 ## Contributing
 Keep imports using "@/..." aliases. Client-side only. Open an issue or discuss before large changes.
 
-## License
-Private (add a license if open-sourcing).
-
 ## Author
-Created by @gilang.wib
-
-Need me to commit this README.md to the repo? Say: Commit README.
+Created by gilangpambudi
