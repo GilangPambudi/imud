@@ -1,55 +1,36 @@
-# Instagram Mutual Detector (imud)
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Find which Instagram accounts you follow that don’t follow you back, and which follow you that you don’t follow back. All processing is local in your browser.
+## Getting Started
 
-Live: https://imud.vercel.app
+First, run the development server:
 
-## Features
-- Upload Instagram export ZIP or individual JSON files
-- Detect non-followers and non-following lists
-- Switch view modes
-- Fast, client-side only (no server upload)
-- Simple, responsive UI
-
-## How It Works
-1. Download your Instagram data (Followers & Following, JSON format).
-2. Upload ZIP (or the followers + following JSON files).
-3. App parses, compares, and shows:
-   - Non-followers = accounts you follow but they don’t follow you.
-   - Non-following = accounts that follow you but you don’t follow them.
-4. Reset to start over.
-
-## Privacy
-Your files never leave your device. No external API calls for your data.
-
-## Tech Stack
-React, Vite, TypeScript, Tailwind CSS, shadcn-ui/Radix, React Router, React Query (prepared), JSZip, lucide-react.
-
-## Quick Start
 ```bash
-git clone <REPO_URL>
-cd imud
-npm install
 npm run dev
-# visit http://localhost:8080
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-Build:
-```bash
-npm run build
-npm run preview
-```
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Basic Structure
-- src/main.tsx: Entry
-- src/App.tsx: Providers + routes
-- src/pages/: Index, HowItWorks, NotFound
-- src/components/: UI components
-- src/utils/instagram: Parsing & diff logic
-- tailwind.config.ts / components.json: Styling & shadcn setup
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-## Contributing
-Keep imports using "@/..." aliases. Client-side only. Open an issue or discuss before large changes.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Author
-Created by gilangpambudi
+## Learn More
+
+To learn more about Next.js, take a look at the following resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
