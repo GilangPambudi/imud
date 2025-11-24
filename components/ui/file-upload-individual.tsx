@@ -166,7 +166,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
                                     </div>
                                     <button
                                         onClick={() => removeFollowersFile(index)}
-                                        className="text-gray-500 hover:text-red-500 p-1"
+                                        className="text-gray-500 hover:text-red-500 p-1 cursor-pointer"
                                         aria-label="Remove file"
                                     >
                                         <X size={isMobile ? 14 : 16} />
@@ -208,7 +208,7 @@ const FileUploadIndividual: React.FC<FileUploadIndividualProps> = ({ onFilesUplo
                                 </div>
                                 <button
                                     onClick={clearFollowingFile}
-                                    className="text-gray-500 hover:text-red-500"
+                                    className="text-gray-500 hover:text-red-500 cursor-pointer"
                                     aria-label="Clear file"
                                 >
                                     <X size={isMobile ? 16 : 18} />

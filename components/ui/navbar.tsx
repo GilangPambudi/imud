@@ -49,7 +49,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
               {isHowPage ? (
                 <button
                   onClick={handleBackClick}
-                  className="p-2 text-muted-foreground"
+                  className="p-2 text-muted-foreground cursor-pointer"
                   aria-label="Go back to home"
                 >
                   <ArrowLeft size={20} />
@@ -57,7 +57,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
               ) : (
                 <button
                   onClick={toggleMenu}
-                  className="p-2 text-muted-foreground"
+                  className="p-2 text-muted-foreground cursor-pointer"
                   aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 >
                   {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -91,7 +91,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
                       className={`px-4 py-1.5 text-sm ${uploadMode === 'zip'
                         ? 'bg-primary text-white'
                         : 'bg-transparent text-muted-foreground hover:bg-muted'
-                        } transition-colors duration-200`}
+                        } transition-colors duration-200 cursor-pointer`}
                     >
                       Upload ZIP
                     </button>
@@ -100,7 +100,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
                       className={`px-4 py-1.5 text-sm ${uploadMode === 'individual'
                         ? 'bg-primary text-white'
                         : 'bg-transparent text-muted-foreground hover:bg-muted'
-                        } transition-colors duration-200`}
+                        } transition-colors duration-200 cursor-pointer`}
                     >
                       Upload Individual Files
                     </button>
@@ -124,7 +124,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
                   className={`px-4 py-2 text-sm rounded-md ${uploadMode === 'zip'
                     ? 'bg-primary text-white'
                     : 'bg-transparent text-muted-foreground'
-                    } transition-colors duration-200`}
+                    } transition-colors duration-200 cursor-pointer`}
                 >
                   Upload ZIP
                 </button>
@@ -136,7 +136,7 @@ const Navbar: React.FC<NavbarProps> = ({ uploadMode, setUploadMode }) => {
                   className={`px-4 py-2 text-sm rounded-md ${uploadMode === 'individual'
                     ? 'bg-primary text-white'
                     : 'bg-transparent text-muted-foreground'
-                    } transition-colors duration-200`}
+                    } transition-colors duration-200 cursor-pointer`}
                 >
                   Upload Individual Files
                 </button>

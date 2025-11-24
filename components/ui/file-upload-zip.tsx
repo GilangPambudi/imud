@@ -106,7 +106,7 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
               </div>
               <button
                 onClick={clearFile}
-                className="text-gray-500 hover:text-red-500"
+                className="text-gray-500 hover:text-red-500 cursor-pointer"
                 aria-label="Clear file"
               >
                 <X size={isMobile ? 16 : 20} />
@@ -146,7 +146,7 @@ const FileUploadZip: React.FC<FileUploadZipProps> = ({ onZipUploaded }) => {
         <Button
           onClick={handleSubmit}
           disabled={!file}
-          className="w-full text-xs md:text-sm py-1.5 md:py-2"
+          className="w-full text-xs md:text-sm py-1.5 md:py-2 cursor-pointer"
         >
           Process ZIP File
         </Button>
