@@ -1,24 +1,14 @@
-
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import Navbar from '@/components/Navbar';
-import { 
-  Settings, 
-  User, 
-  Info, 
-  Download, 
-  FileJson, 
-  Calendar, 
-  Key, 
-  Check 
-} from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { STEPS_DATA } from '@/data/stepsData';
 
 const HowItWorks = () => {
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar uploadMode="zip" setUploadMode={() => {}} />
-      
+      <Navbar uploadMode="zip" setUploadMode={() => { }} />
+
       <div className="container mx-auto px-4 py-8 md:py-12">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8 md:mb-10">
@@ -29,90 +19,24 @@ const HowItWorks = () => {
           </div>
 
           <div className="space-y-6 md:space-y-8">
-            <Step
-              number={1}
-              title="Open Instagram Settings"
-              description="Open Instagram, tap the hamburger menu in the top right"
-              icon={<Settings className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/1.png"
-            />
-            
-            <Step
-              number={2}
-              title="Go to Accounts Centre"
-              description="Click on 'Accounts Centre' under your account settings"
-              icon={<Info className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/2.png"
-            />
-            
-            <Step
-              number={3}
-              title="Navigate to Your Information"
-              description="Scroll down and click on 'Your Information and Permissions'"
-              icon={<User className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/3.png"
-            />
-            
-            <Step
-              number={4}
-              title="Download Your Information"
-              description="Click on 'Download your information'"
-              icon={<Download className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/4.png"
-            />
-            
-            <Step
-              number={5}
-              title="Transfer Information"
-              description="Click on 'Download or transfer information'"
-              icon={<FileJson className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/5.png"
-            />
-            
-            <Step
-              number={6}
-              title="Select Information"
-              description="Click 'Some of your information' to customize your download"
-              icon={<Check className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/6.png"
-            />
-            
-            <Step
-              number={7}
-              title="Select Followers and Following"
-              description="Scroll down, select 'Followers and Following', then click 'Next'"
-              icon={<User className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/7.png"
-            />
-            
-            <Step
-              number={8}
-              title="Download to Device"
-              description="Choose 'Download to device' as your transfer method"
-              icon={<Download className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/8.png"
-            />
-            
-            <Step
-              number={9}
-              title="Configure Download Settings"
-              description="Set date range to 'All time' and format to 'JSON'"
-              icon={<Calendar className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/9.png"
-            />
-            
-            <Step
-              number={10}
-              title="Wait for Download"
-              description="Wait for the Download button, you will get notification from email when the file is ready."
-              icon={<Key className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
-              imageUrl="/lovable-uploads/10.png"
-            />
+            {STEPS_DATA.map((step) => {
+              const Icon = step.icon;
+              return (
+                <Step
+                  key={step.number}
+                  number={step.number}
+                  title={step.title}
+                  description={step.description}
+                  icon={<Icon className="h-6 w-6 md:h-8 md:w-8 text-purple-500" />}
+                  imageUrl={step.imageUrl}
+                />
+              );
+            })}
           </div>
 
           <div className="mt-8 md:mt-12 text-center">
-            <Link 
-              to="/" 
+            <Link
+              to="/"
               className="px-4 py-2 md:px-6 md:py-3 bg-gradient-to-r from-instagram-purple via-instagram-pink to-instagram-blue text-white rounded-full font-medium hover:opacity-90 transition-opacity text-sm md:text-base"
             >
               Start Analyzing
@@ -124,13 +48,13 @@ const HowItWorks = () => {
   );
 };
 
-const Step = ({ 
-  number, 
-  title, 
-  description, 
-  icon, 
-  imageUrl 
-}: { 
+const Step = ({
+  number,
+  title,
+  description,
+  icon,
+  imageUrl
+}: {
   number: number;
   title: string;
   description: string;
@@ -153,9 +77,9 @@ const Step = ({
           </div>
           <p className="text-sm md:text-base text-gray-600 mb-3 md:mb-4">{description}</p>
           <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
-            <img 
-              src={imageUrl} 
-              alt={`Step ${number}: ${title}`} 
+            <img
+              src={imageUrl}
+              alt={`Step ${number}: ${title}`}
               className="w-full object-contain mx-auto"
               style={{ maxHeight: "350px", height: "auto" }}
             />

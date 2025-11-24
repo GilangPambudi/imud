@@ -35,7 +35,7 @@ const UsersTable: React.FC<UsersTableProps> = ({
 
   return (
     <div className="overflow-x-auto">
-      <Table className="text-sm sm:text-base">
+      <Table className="text-sm sm:text-base px-2">
         <TableHeader>
           <TableRow>
             <TableHead

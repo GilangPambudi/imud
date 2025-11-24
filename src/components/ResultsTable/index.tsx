@@ -15,11 +15,11 @@ interface ResultsTableProps {
   onReset: () => void;
 }
 
-const ResultsTable: React.FC<ResultsTableProps> = ({ 
-  users, 
-  viewMode, 
-  onViewModeChange, 
-  onReset 
+const ResultsTable: React.FC<ResultsTableProps> = ({
+  users,
+  viewMode,
+  onViewModeChange,
+  onReset
 }) => {
   const [sortField, setSortField] = useState<SortField>('username');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
@@ -77,7 +77,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
   const confirmReset = async () => {
     setIsResetting(true);
     setProgress(0);
-    
+
     const interval = setInterval(() => {
       setProgress(prev => {
         const newProgress = prev + 10;
@@ -88,9 +88,9 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
         return newProgress;
       });
     }, 100);
-    
+
     await new Promise(resolve => setTimeout(resolve, 1200));
-    
+
     setIsModalOpen(false);
     onReset();
     setIsResetting(false);
