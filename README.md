@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IMUD
 
-## Getting Started
+A modern web application built with Next.js 16, React 19, and TypeScript.
 
-First, run the development server:
+🔗 **Live Demo**: [https://imud.vercel.app](https://imud.vercel.app)
 
+## 🚀 Features
+
+- **Modern Stack**: Built with Next.js 16 and React 19
+- **TypeScript**: Full type safety throughout the application
+- **UI Components**: Radix UI primitives for accessible, customizable components
+- **Styling**: Tailwind CSS with custom animations
+- **Dark Mode**: Theme switching support with next-themes
+- **Responsive Design**: Mobile-first approach with modern UI/UX
+
+## 🛠️ Tech Stack
+
+- **Framework**: [Next.js 16](https://nextjs.org/)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **UI Library**: [React 19](https://react.dev/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **UI Components**: [Radix UI](https://www.radix-ui.com/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Notifications**: [Sonner](https://sonner.emilkowal.ski/)
+
+## 📦 Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/GilangPambudi/imud.git
+cd imud
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+ npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Run the development server:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
 
-## Learn More
+## 🏗️ Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+imud/
+├── app/              # Next.js app directory
+├── components/       # React components
+├── data/            # Data files and configurations
+├── hooks/           # Custom React hooks
+├── lib/             # Utility libraries
+├── public/          # Static assets
+├── types/           # TypeScript type definitions
+└── utils/           # Utility functions
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📝 Available Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run dev` - Start the development server
+- `npm run build` - Build the application for production
+- `npm start` - Start the production server
+- `npm run lint` - Run ESLint for code linting
 
-## Deploy on Vercel
+## 🎨 UI Components
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This project uses Radix UI primitives including:
+- Alert Dialog
+- Progress
+- Toggle & Toggle Group
+- And more...
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Styled with Tailwind CSS and class-variance-authority for consistent, maintainable component variants.
+
+## 🌙 Theme Support
+
+The application supports light and dark themes using `next-themes`, providing a seamless theme switching experience.
+
+## 🚀 Deployment
+
+This application is deployed on [Vercel](https://vercel.com). The easiest way to deploy your own instance:
+
+1. Push your code to GitHub
+2. Import your repository to Vercel
+3. Vercel will automatically detect Next.js and configure the build settings
+
+For more details, check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying).
+
+## 📄 License
+
+This project is private and not licensed for public use.
+
+## 👤 Author
+
+**GilangPambudi**
+- GitHub: [@GilangPambudi](https://github.com/GilangPambudi)
+
+---
+
+Built with ❤️ using Next.js
