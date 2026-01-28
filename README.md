@@ -2,7 +2,7 @@
 
 A modern web application built with Next.js 16, React 19, and TypeScript.
 
-🔗 **Live Demo**: [https://imud.vercel.app](https://imud.vercel.app)
+🔗 **Live Demo**: [imud.pambudi.dev](https://imud.pambudi.dev)
 
 ## 🚀 Features
 
