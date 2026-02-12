@@ -5,6 +5,15 @@ import {
   UserData
 } from "@/types/instagram";
 
+// Clean Instagram URL by converting _u format to standard format
+const cleanInstagramUrl = (href: string, username: string): string => {
+  // If href uses _u format, convert to standard format
+  if (href.includes('/_u/')) {
+    return `https://www.instagram.com/${username}`;
+  }
+  return href;
+};
+
 // Validate followers data structure
 const isValidFollowersData = (data: unknown): data is InstagramFollower => {
   return (
@@ -51,7 +60,7 @@ export const parseFollowersFile = (data: unknown): UserData[] => {
     const follower = item.string_list_data[0];
     return {
       username: follower.value,
-      href: follower.href,
+      href: cleanInstagramUrl(follower.href, follower.value),
       timestamp: follower.timestamp,
       formattedDate: formatTimestamp(follower.timestamp)
     };
@@ -111,7 +120,7 @@ export const parseFollowing = (data: unknown): UserData[] => {
       
       return {
         username: username,
-        href: following.href || `https://www.instagram.com/${username}`,
+        href: cleanInstagramUrl(following.href || `https://www.instagram.com/${username}`, username),
         timestamp: following.timestamp || 0,
         formattedDate: formatTimestamp(following.timestamp || 0)
       };
@@ -287,7 +296,7 @@ export const parseInstagramHTML = (htmlContent: string): UserData[] => {
         if (username && !isNaN(timestamp)) {
           users.push({
             username,
-            href,
+            href: cleanInstagramUrl(href, username),
             timestamp,
             formattedDate: formatTimestamp(timestamp)
           });
