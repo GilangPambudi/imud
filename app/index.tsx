@@ -18,7 +18,6 @@ import {
     parseInstagramHTML,
     removeDuplicatesByUsername
 } from '@/utils/instagram';
-// import { getUserInfo } from '@/utils/userInfo';
 import { UserData, ViewMode } from '@/types/instagram';
 
 // import { useIsMobile } from '@/hooks/use-mobile';
@@ -32,31 +31,6 @@ const Index = () => {
     const [viewMode, setViewMode] = useState<ViewMode>('non-followers');
     const [isProcessing, setIsProcessing] = useState(false);
     // const isMobile = useIsMobile();
-
-    // useEffect(() => {
-    //     const fetchUserInfo = async () => {
-    //         const userInfo = await getUserInfo();
-    //         if (userInfo) {
-    //             console.log("User Info:", userInfo);
-
-    //             // Simpan ke localStorage untuk analisis sederhana
-    //             const existingData = localStorage.getItem('user_visits');
-    //             const visits = existingData ? JSON.parse(existingData) : [];
-    //             visits.push(userInfo);
-    //             localStorage.setItem('user_visits', JSON.stringify(visits));
-
-    //             // Log analytics summary
-    //             console.log("Total visits:", visits.length);
-    //             console.log("Unique countries:", [...new Set(visits.map((v: any) => v.country))]);
-    //             console.log("Mobile vs Desktop:", {
-    //                 mobile: visits.filter((v: any) => v.device === 'Mobile').length,
-    //                 desktop: visits.filter((v: any) => v.device === 'Desktop').length
-    //             });
-    //         }
-    //     };
-
-    //     fetchUserInfo();
-    // }, []);
 
     const handleReset = () => {
         setNonFollowers(null);
