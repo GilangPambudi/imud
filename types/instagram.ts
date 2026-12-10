@@ -7,7 +7,7 @@ export interface InstagramFollowerItem {
   string_list_data: FollowerStringListData[];
 }
 
-export interface InstagramFollower extends Array<InstagramFollowerItem> {}
+export type InstagramFollower = InstagramFollowerItem[];
 
 export interface FollowerStringListData {
   href: string;
