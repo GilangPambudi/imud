@@ -1,102 +1,70 @@
+<div align="center">
+
+<img src="public/logo.png" alt="IMUD logo" width="96">
+
 # IMUD
 
-A modern web application built with Next.js 16, React 19, and TypeScript.
+**Instagram Mutual Detector: see who doesn't follow you back, straight from your own Instagram data export.**
 
-🔗 **Live Demo**: [imud.pambudi.dev](https://imud.pambudi.dev)
+[![Live](https://img.shields.io/badge/Live-imud.pambudi.dev-111827?style=flat-square)](https://imud.pambudi.dev)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 
-## 🚀 Features
+[Open the app](https://imud.pambudi.dev) · [Features](#features) · [Get your data](#get-your-instagram-data) · [Run locally](#run-locally)
 
-- **Modern Stack**: Built with Next.js 16 and React 19
-- **TypeScript**: Full type safety throughout the application
-- **UI Components**: Radix UI primitives for accessible, customizable components
-- **Styling**: Tailwind CSS with custom animations
-- **Dark Mode**: Theme switching support with next-themes
-- **Responsive Design**: Mobile-first approach with modern UI/UX
-
-## 🛠️ Tech Stack
-
-- **Framework**: [Next.js 16](https://nextjs.org/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **UI Library**: [React 19](https://react.dev/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **UI Components**: [Radix UI](https://www.radix-ui.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Notifications**: [Sonner](https://sonner.emilkowal.ski/)
-
-## 📦 Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/GilangPambudi/imud.git
-cd imud
-```
-
-2. Install dependencies:
-```bash
- npm install
-```
-
-3. Run the development server:
-```bash
-npm run dev
-```
-
-4. Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
-
-## 🏗️ Project Structure
-
-```
-imud/
-├── app/              # Next.js app directory
-├── components/       # React components
-├── data/            # Data files and configurations
-├── hooks/           # Custom React hooks
-├── lib/             # Utility libraries
-├── public/          # Static assets
-├── types/           # TypeScript type definitions
-└── utils/           # Utility functions
-```
-
-## 📝 Available Scripts
-
-- `npm run dev` - Start the development server
-- `npm run build` - Build the application for production
-- `npm start` - Start the production server
-- `npm run lint` - Run ESLint for code linting
-
-## 🎨 UI Components
-
-This project uses Radix UI primitives including:
-- Alert Dialog
-- Progress
-- Toggle & Toggle Group
-- And more...
-
-Styled with Tailwind CSS and class-variance-authority for consistent, maintainable component variants.
-
-## 🌙 Theme Support
-
-The application supports light and dark themes using `next-themes`, providing a seamless theme switching experience.
-
-## 🚀 Deployment
-
-This application is deployed on [Vercel](https://vercel.com). The easiest way to deploy your own instance:
-
-1. Push your code to GitHub
-2. Import your repository to Vercel
-3. Vercel will automatically detect Next.js and configure the build settings
-
-For more details, check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying).
-
-## 📄 License
-
-This project is private and not licensed for public use.
-
-## 👤 Author
-
-**GilangPambudi**
-- GitHub: [@GilangPambudi](https://github.com/GilangPambudi)
+</div>
 
 ---
 
-Built with ❤️ using Next.js
+## Features
+
+- **Not following you back**: accounts you follow that don't follow you.
+- **You don't follow back**: accounts that follow you but you don't follow.
+- **Two ways to upload**: the whole export ZIP, or the individual `followers_*.json` and `following.json` files.
+- **Searchable results** with a link to each profile and the date of the follow.
+- **Private by design**: files are read and compared in your browser. Nothing is uploaded, and IMUD never asks for your Instagram login.
+- **Step-by-step guide** with screenshots at [imud.pambudi.dev/how](https://imud.pambudi.dev/how).
+
+## Get your Instagram data
+
+Instagram lets you download your own followers and following lists:
+
+1. In Instagram, open the menu and go to **Accounts Centre** → **Your information and permissions** → **Export your information**.
+2. Create an export for your profile and choose **Export to device**.
+3. Under **Customise information**, select only **Followers and following**.
+4. Set the date range to **All time** and the format to **JSON**.
+5. Confirm with your password. Instagram emails you when the file is ready; download the ZIP.
+
+<details>
+<summary>Screenshots</summary>
+
+| Customise | Followers and following | All time + JSON | Confirm |
+| :---: | :---: | :---: | :---: |
+| <img src="public/how/customise.webp" width="180"> | <img src="public/how/select-only-following-followers.webp" width="180"> | <img src="public/how/select-custom-range-and-format.webp" width="180"> | <img src="public/how/input-password-and-wait.webp" width="180"> |
+
+</details>
+
+Then open [imud.pambudi.dev](https://imud.pambudi.dev) and drop the ZIP in.
+
+## How it works
+
+- The ZIP is opened in the browser with JSZip, and the followers and following files are picked out of it.
+- Each file is checked against Instagram's export format (`relationships_following` for following), then turned into a list of usernames, profile links and dates.
+- Follower files are merged and de-duplicated, and the two lists are compared with a `Set` lookup to find the accounts on one side only.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Then open `http://localhost:3000`. No environment variables are needed.
+
+## Tech stack
+
+- Next.js 16 and React 19 with TypeScript
+- Tailwind CSS, Radix UI primitives and Lucide icons
+- JSZip for reading the export in the browser
+- Sonner for notifications and next-themes for dark mode
