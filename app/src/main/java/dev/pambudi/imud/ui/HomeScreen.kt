@@ -5,11 +5,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +28,7 @@ import dev.pambudi.imud.BuildConfig
 import dev.pambudi.imud.R
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(loggedIn: Boolean, userId: String?, onLogin: () -> Unit, onLogout: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier
@@ -46,10 +50,25 @@ fun HomeScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
+            if (loggedIn) {
+                Text(
+                    stringResource(R.string.home_signed_in, userId ?: "?"),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                )
+                OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(stringResource(R.string.logout))
+                }
+            } else {
+                Button(onClick = onLogin, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(stringResource(R.string.login_button))
+                }
+            }
             Text(
                 stringResource(R.string.home_wip),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Text(

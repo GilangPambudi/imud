@@ -2,6 +2,13 @@
 <resources>
     <string name="app_name" translatable="false">imud</string>
     <string name="home_tagline">See who doesn\'t follow you back on Instagram.</string>
-    <string name="home_wip">Work in progress: iteration 0, checkpoint 1.</string>
+    <string name="home_wip">Work in progress: iteration 0, checkpoint 2.</string>
     <string name="home_version">Version %1$s</string>
+    <string name="home_signed_in">Signed in to Instagram (user ID %1$s)</string>
+    <string name="login_button">Sign in to Instagram</string>
+    <string name="login_title">Instagram</string>
+    <string name="login_success">Signed in</string>
+    <string name="logout">Sign out</string>
+    <string name="close">Close</string>
+    <string name="refresh">Reload</string>
 </resources>
