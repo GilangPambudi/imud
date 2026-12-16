@@ -1,13 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_tagline">Lihat siapa yang nggak follow balik di Instagram.</string>
-    <string name="home_wip">Masih dikerjakan: iterasi 0, checkpoint 3.</string>
     <string name="fetch_test">Tes tarik daftar</string>
     <string name="home_version">Versi %1$s</string>
-    <string name="home_signed_in">Masuk ke Instagram (ID pengguna %1$s)</string>
     <string name="login_button">Masuk ke Instagram</string>
+    <string name="login_title_long">Masuk ke Instagram</string>
+    <string name="login_desc">imud membaca followers dan following lewat Instagram di HP ini. Nggak ada server, nggak ada yang dikirim ke tempat lain.</string>
     <string name="login_success">Berhasil masuk</string>
+    <string name="login_again">Login ulang</string>
     <string name="logout">Keluar</string>
     <string name="close">Tutup</string>
     <string name="refresh">Muat ulang</string>
+    <string name="back">Kembali</string>
+    <string name="cancel">Batal</string>
+    <string name="retry">Coba lagi</string>
+    <string name="copy">Salin username</string>
+    <string name="verified">Terverifikasi</string>
+
+    <string name="tab_home">Beranda</string>
+    <string name="tab_history">Riwayat</string>
+    <string name="tab_exceptions">Pengecualian</string>
+    <string name="tab_settings">Pengaturan</string>
+
+    <string name="new_snapshot">Snapshot baru</string>
+    <string name="another_running">Snapshot lain sedang jalan</string>
+    <string name="no_internet">Nggak ada internet. Tap buat cek lagi.</string>
+    <string name="home_empty">Belum ada snapshot. Mulai yang pertama buat lihat siapa yang nggak follow balik.</string>
+    <string name="last_snapshot">Snapshot terakhir</string>
+    <string name="found_live">Baru ketemu</string>
+    <string name="followers">Followers</string>
+    <string name="following">Following</string>
+    <string name="not_following_back">Nggak follback</string>
+    <string name="fans">Fans</string>
+    <string name="mutuals">Mutual</string>
+    <string name="complete">Lengkap</string>
+    <string name="missing_n">Kurang %1$d</string>
+    <string name="status_running">Jalan</string>
+    <string name="status_failed">Gagal</string>
+    <string name="status_cancelled">Dibatalkan</string>
+
+    <string name="phase_followers">Menarik followers</string>
+    <string name="phase_following">Menarik following</string>
+    <string name="phase_search">Melengkapi yang kurang</string>
+    <string name="resting">Istirahat %1$d dtk (%2$d/3)</string>
+    <string name="progress_followers">Followers %1$s / %2$s</string>
+    <string name="progress_following">Following %1$s / %2$s</string>
+    <string name="notif_preparing">Menyiapkan snapshot</string>
+    <string name="notif_channel_progress">Progres snapshot</string>
+    <string name="notif_channel_status">Hasil snapshot</string>
+
+    <string name="result_meta">%1$s · %2$s followers · %3$s following</string>
+    <string name="search_hint">Cari username atau nama</string>
+    <string name="search_empty">Nggak ada yang cocok dengan \"%1$s\"</string>
+    <string name="list_empty">Nggak ada siapa-siapa.</string>
+    <string name="copied">\@%1$s disalin</string>
+
+    <string name="history_empty">Riwayat masih kosong.</string>
+    <string name="exceptions_empty">Belum ada pengecualian.</string>
+    <string name="settings_account">Akun Instagram</string>
+
+    <string name="err_title">Snapshot gagal</string>
+    <string name="err_session">Sesi Instagram habis. Login ulang buat lanjut.</string>
+    <string name="err_rate_limit">Instagram lagi membatasi. Coba lagi sekitar 2 jam lagi.</string>
+    <string name="err_not_found">Akun nggak ditemukan.</string>
+    <string name="err_private">Akun ini private dan belum kamu follow.</string>
+    <string name="err_network">Koneksi ke Instagram putus.</string>
+    <string name="err_load">Instagram nggak kebuka. Cek internet lalu coba lagi.</string>
+    <string name="err_timeout">Snapshot dihentikan sistem.</string>
+    <string name="err_stale">Snapshot berhenti karena app ditutup.</string>
 </resources>

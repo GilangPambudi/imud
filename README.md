@@ -9,7 +9,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-[How it works](#how-it-works) · [Build](#build) · [Privacy](#privacy)
+[Features](#features) · [How it works](#how-it-works) · [Build](#build) · [Privacy](#privacy)
 
 </div>
 
@@ -18,6 +18,13 @@
 A personal tool: private, sideloaded and used on one phone. Not affiliated with Instagram or Meta.
 
 The earlier web version of imud lives in this repository's history and will move to the `legacy-web` branch.
+
+## Features
+
+- **One-tap snapshot** of your own account that keeps running with the screen off, with progress in a notification.
+- **Live feed** of the accounts found while a snapshot runs.
+- **Three lists**: not following back, fans and mutuals, with search and a copy button on every account.
+- **History** of every snapshot on the phone.
 
 ## How it works
 

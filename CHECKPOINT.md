@@ -2,6 +2,15 @@
 
 Newest first. The full plan lives in the project doc "imud mobile: dokumen proyek".
 
+## 2026-12-16 · Iteration 1: core snapshot
+
+- **Built:** SQLite database (same tables as the doc's Room plan, built on Android's own SQLite so CI needs no extra compiler plugin), a `dataSync` foreground service that runs `ig_fetch.js` in a hidden WebView and writes every page to the database, a progress notification with Cancel, the four-tab pager with the Sheesh pill navbar, Home (latest snapshot card, progress card, live feed of accounts just found), Result (not following back, fans, mutuals, search, copy) and a first History list. `ig_fetch.js` now finds the signed-in username from the user ID.
+- **Decisions with Master:** finish everything up to v1.0.0 without stopping, commit and push each checkpoint without asking, split iterations 2 to 5 over two subagents, stop before the release. Live feed of found accounts added at Master's request.
+- **CI:** first run on this commit.
+- **Test on the phone:** tap New snapshot, lock the phone for 10 minutes, unlock: the snapshot finished, and Result shows three lists that match Instagram.
+- **Open doubts:** avatars are initials until Coil is added; the username lookup from the user ID is untested against real Instagram.
+- **Next:** iterations 2 to 5.
+
 ## 2026-12-16 · Icon size fix
 
 - **Built:** the launcher and themed icon were too large on the phone (edges almost touching the circle). Scaled down to size B, picked by Master from a preview cropped like the launcher.

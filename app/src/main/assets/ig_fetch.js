@@ -62,7 +62,7 @@
       while (Date.now() < end) {
         check();
         onTick?.(end - Date.now());
-        await new Promise((r) => setTimeout(r, Math.min(1000, end - Date.now())));
+        await new Promise((r) => setTimeout(r, Math.max(0, Math.min(1000, end - Date.now()))));
       }
       check();
     };
@@ -170,10 +170,22 @@
       return ids.size;
     };
 
+    const resolveUsername = async () => {
+      if (job.username) return job.username;
+      const res = await get(`/api/v1/users/${encodeURIComponent(job.userId ?? "")}/info/`);
+      let name;
+      try {
+        name = JSON.parse(res.text).user?.username;
+      } catch {}
+      if (!name) throw new IgError("not_found", "Username akun login nggak ketemu.");
+      return String(name);
+    };
+
     return async () => {
       progress();
-      const res = await get(`/${encodeURIComponent(job.username)}/`);
-      const profile = res.status === 404 ? null : parseProfileHtml(res.text, job.username);
+      const username = await resolveUsername();
+      const res = await get(`/${encodeURIComponent(username)}/`);
+      const profile = res.status === 404 ? null : parseProfileHtml(res.text, username);
       if (!profile) throw new IgError("not_found", "Akun nggak ditemukan.");
       bridge().onProfile(job.jobId, JSON.stringify(profile));
       const followersFetched = await getList(profile.userId, "followers", profile.followers, job.resume?.followers);
