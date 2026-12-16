@@ -99,7 +99,7 @@ private class Helper(context: Context) : SQLiteOpenHelper(context, "imud.db", nu
 
 object Db {
     private lateinit var helper: Helper
-    private val db: SQLiteDatabase get() = helper.writableDatabase
+    internal val db: SQLiteDatabase get() = helper.writableDatabase
 
     private val _snapshots = MutableStateFlow<List<Snapshot>>(emptyList())
     val snapshots: StateFlow<List<Snapshot>> = _snapshots.asStateFlow()
