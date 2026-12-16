@@ -7,6 +7,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,14 +25,19 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +48,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +61,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,6 +94,9 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     var menuOpen by remember { mutableStateOf(false) }
+    var sortAz by rememberSaveable { mutableStateOf(false) }
+    var showExcluded by rememberSaveable { mutableStateOf(false) }
+    val excluded by Lists.excluded.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -101,18 +113,58 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
     }
 
     val all = users.orEmpty()
-    val lists = remember(all) {
+    val nfbAll = remember(all) { all.filter { it.following && !it.follower } }
+    val nfbExcluded = remember(nfbAll, excluded) { nfbAll.count { Lists.isExcluded(it, excluded) } }
+    val lists = remember(all, nfbAll, excluded, showExcluded) {
         listOf(
-            all.filter { it.following && !it.follower },
+            if (showExcluded) nfbAll else nfbAll.filterNot { Lists.isExcluded(it, excluded) },
             all.filter { it.follower && !it.following },
             all.filter { it.follower && it.following },
         )
     }
+    val visibleChanges = remember(changes, excluded) {
+        changes?.let { c ->
+            fun List<IgUser>.keep() = filterNot { Lists.isExcluded(it, excluded) }
+            Changes(c.unfollowedYou.keep(), c.newFollowers.keep(), c.youUnfollowed.keep(), c.youFollowed.keep())
+        }
+    }
     val labels = listOf(R.string.not_following_back, R.string.fans, R.string.mutuals)
+    val listNames = listOf("not-following-back", "fans", "mutuals")
+    val emptyTexts = listOf(R.string.empty_nfb, R.string.empty_fans, R.string.empty_mutuals)
     val q = query.trim().removePrefix("@").lowercase()
-    val shown = remember(lists, tab, q) {
-        if (tab == TAB_CHANGES) emptyList()
-        else lists[tab].filter { q.isEmpty() || it.username.lowercase().contains(q) || it.fullName.lowercase().contains(q) }
+    val shown = remember(lists, tab, q, sortAz) {
+        if (tab == TAB_CHANGES) {
+            emptyList()
+        } else {
+            val found = lists[tab].filter { q.isEmpty() || it.username.lowercase().contains(q) || it.fullName.lowercase().contains(q) }
+            if (sortAz) found.sortedBy { it.username.lowercase() } else found
+        }
+    }
+    val rowActions = RowActions(
+        isExcluded = { Lists.isExcluded(it, excluded) },
+        onOpen = { openProfile(context, it.username) },
+        onCopy = { copyUsername(context, it, snackbar, scope) },
+        onExclude = { user ->
+            Lists.exclude(user)
+            scope.launch {
+                if (snackbar.showUndo(context.getString(R.string.exc_added, user.username), context.getString(R.string.undo))) Lists.unexclude(user)
+            }
+        },
+        onUnexclude = { user ->
+            Lists.unexclude(user)
+            scope.launch { snackbar.showSnackbar(context.getString(R.string.exc_removed, user.username)) }
+        },
+    )
+
+    fun export() {
+        val s = snapshot ?: return
+        if (tab == TAB_CHANGES) return
+        val list = lists[tab]
+        val name = listNames[tab]
+        scope.launch {
+            val uri = withContext(Dispatchers.IO) { exportCsv(context, s.targetUsername, name, list) }
+            shareFile(context, uri, "text/csv")
+        }
     }
     val canFill = snapshot != null && snapshot.status != Status.RUNNING && (snapshot.status != Status.DONE || !snapshot.complete)
 
@@ -159,6 +211,11 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
                                     enabled = canFill && live == null,
                                 )
                                 DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.export_csv)) },
+                                    onClick = { menuOpen = false; export() },
+                                    enabled = tab != TAB_CHANGES && users != null,
+                                )
+                                DropdownMenuItem(
                                     text = { Text(stringResource(if (snapshot.archived) R.string.snapshot_unarchive else R.string.snapshot_archive)) },
                                     onClick = { menuOpen = false; setArchived(!snapshot.archived) },
                                 )
@@ -180,7 +237,7 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Avatar(snapshot.targetUsername, 64.dp)
+                            Avatar(snapshot.targetUsername, 64.dp, snapshot.targetPic)
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 if (snapshot.targetFullName.isNotBlank()) Text(snapshot.targetFullName, style = MaterialTheme.typography.titleMedium)
@@ -203,15 +260,16 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
                 }
             }
             stickyHeader {
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(bottom = 4.dp)) {
                     PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp, containerColor = MaterialTheme.colorScheme.surface) {
                         labels.forEachIndexed { i, label ->
-                            Tab(selected = tab == i, onClick = { tab = i }, text = { Text("${stringResource(label)} ${fmt(lists[i].size)}") })
+                            val n = if (i == 0) nfbAll.size - nfbExcluded else lists[i].size
+                            Tab(selected = tab == i, onClick = { tab = i }, text = { Text("${stringResource(label)} ${fmt(n)}") })
                         }
                         Tab(
                             selected = tab == TAB_CHANGES,
                             onClick = { tab = TAB_CHANGES },
-                            text = { Text(stringResource(R.string.changes) + (changes?.let { " ${fmt(it.total)}" } ?: "")) },
+                            text = { Text(stringResource(R.string.changes) + (visibleChanges?.let { " ${fmt(it.total)}" } ?: "")) },
                         )
                     }
                     if (tab != TAB_CHANGES) {
@@ -221,40 +279,61 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
                             placeholder = { Text(stringResource(R.string.search_hint)) },
                             leadingIcon = { Icon(Icons.Filled.Search, null) },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                         )
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilterChip(
+                                selected = sortAz,
+                                onClick = { sortAz = !sortAz },
+                                label = { Text(stringResource(if (sortAz) R.string.sort_az else R.string.sort_instagram)) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, null, Modifier.size(18.dp)) },
+                            )
+                            if (tab == 0 && nfbExcluded > 0) {
+                                Spacer(Modifier.weight(1f))
+                                TextButton(onClick = { showExcluded = !showExcluded }) {
+                                    Text(
+                                        stringResource(R.string.excluded_n, nfbExcluded) + " · " +
+                                            stringResource(if (showExcluded) R.string.excluded_hide else R.string.excluded_show),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
             if (tab == TAB_CHANGES) {
-                val diff = changes
+                val diff = visibleChanges
                 if (users != null && diff == null) {
                     item { EmptyText(stringResource(R.string.no_base)) }
                 } else if (diff != null) {
-                    changeGroup(R.string.unfollowed_you, diff.unfollowedYou, context, snackbar, scope)
-                    changeGroup(R.string.new_followers, diff.newFollowers, context, snackbar, scope)
-                    changeGroup(R.string.you_unfollowed, diff.youUnfollowed, context, snackbar, scope)
-                    changeGroup(R.string.you_followed, diff.youFollowed, context, snackbar, scope)
+                    changeGroup(R.string.unfollowed_you, diff.unfollowedYou, rowActions)
+                    changeGroup(R.string.new_followers, diff.newFollowers, rowActions)
+                    changeGroup(R.string.you_unfollowed, diff.youUnfollowed, rowActions)
+                    changeGroup(R.string.you_followed, diff.youFollowed, rowActions)
                 }
             } else {
                 if (users != null && shown.isEmpty()) {
-                    item { EmptyText(if (q.isNotEmpty()) stringResource(R.string.search_empty, query.trim()) else stringResource(R.string.list_empty)) }
+                    item { EmptyText(if (q.isNotEmpty()) stringResource(R.string.search_empty, query.trim()) else stringResource(emptyTexts[tab])) }
                 }
-                items(shown, key = { it.id }) { user ->
-                    UserRow(user) { copyUsername(context, user, snackbar, scope) }
-                }
+                items(shown, key = { it.id }) { user -> UserRow(user, rowActions) }
             }
         }
     }
 }
 
-private fun LazyListScope.changeGroup(
-    title: Int,
-    group: List<IgUser>,
-    context: Context,
-    snackbar: SnackbarHostState,
-    scope: CoroutineScope,
-) {
+private class RowActions(
+    val isExcluded: (IgUser) -> Boolean,
+    val onOpen: (IgUser) -> Unit,
+    val onCopy: (IgUser) -> Unit,
+    val onExclude: (IgUser) -> Unit,
+    val onUnexclude: (IgUser) -> Unit,
+)
+
+private fun LazyListScope.changeGroup(title: Int, group: List<IgUser>, actions: RowActions) {
     item(key = "h$title") {
         Text(
             "${stringResource(title)} ${fmt(group.size)}",
@@ -265,9 +344,7 @@ private fun LazyListScope.changeGroup(
     if (group.isEmpty()) {
         item(key = "n$title") { EmptyText(stringResource(R.string.changes_none)) }
     }
-    items(group, key = { "$title:${it.id}" }) { user ->
-        UserRow(user) { copyUsername(context, user, snackbar, scope) }
-    }
+    items(group, key = { "$title:${it.id}" }) { user -> UserRow(user, actions) }
 }
 
 @Composable
@@ -286,25 +363,56 @@ private fun copyUsername(context: Context, user: IgUser, snackbar: SnackbarHostS
 }
 
 @Composable
-private fun UserRow(user: IgUser, onCopy: () -> Unit) {
+private fun UserRow(user: IgUser, actions: RowActions) {
+    val excluded = actions.isExcluded(user)
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { actions.onOpen(user) }.padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(user.username)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(user.username, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (user.verified) {
-                    Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Filled.Verified, stringResource(R.string.verified), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        Row(Modifier.weight(1f).alpha(if (excluded) 0.6f else 1f), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(user.username, pic = user.pic)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(user.username, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (user.verified) {
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.Filled.Verified, stringResource(R.string.verified), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    }
+                    if (excluded) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.excluded_tag), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (user.fullName.isNotBlank()) {
+                    Text(user.fullName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (user.fullName.isNotBlank()) {
-                Text(user.fullName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        IconButton(onClick = { actions.onCopy(user) }) { Icon(Icons.Filled.ContentCopy, stringResource(R.string.copy)) }
+        Box {
+            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_options)) }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.open_in_instagram)) },
+                    onClick = { menuOpen = false; actions.onOpen(user) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.copy)) },
+                    onClick = { menuOpen = false; actions.onCopy(user) },
+                    leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (excluded) R.string.unexclude else R.string.exclude)) },
+                    onClick = {
+                        menuOpen = false
+                        if (excluded) actions.onUnexclude(user) else actions.onExclude(user)
+                    },
+                    leadingIcon = { Icon(if (excluded) Icons.Filled.PersonAdd else Icons.Filled.PersonOff, null) },
+                )
             }
         }
-        IconButton(onClick = onCopy) { Icon(Icons.Filled.ContentCopy, stringResource(R.string.copy)) }
     }
 }

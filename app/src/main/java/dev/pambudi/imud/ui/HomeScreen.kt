@@ -188,7 +188,7 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(Modifier.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Avatar(s.targetUsername)
+                                Avatar(s.targetUsername, pic = s.targetPic)
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text("@${s.targetUsername}", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -240,7 +240,7 @@ private fun ProgressLine(label: String, done: Int, total: Int) {
 @Composable
 private fun FoundRow(found: FoundUser) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Avatar(found.user.username, 32.dp)
+        Avatar(found.user.username, 32.dp, found.user.pic)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("@${found.user.username}", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -267,7 +267,7 @@ private fun LatestCard(snapshot: Snapshot, onOpen: () -> Unit) {
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(snapshot.targetUsername, 48.dp)
+                Avatar(snapshot.targetUsername, 48.dp, snapshot.targetPic)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.last_snapshot), style = MaterialTheme.typography.titleMedium)

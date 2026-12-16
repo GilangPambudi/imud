@@ -48,13 +48,6 @@ internal fun TabPage(title: String, contentPadding: PaddingValues, content: andr
 }
 
 @Composable
-fun ExceptionsScreen(contentPadding: PaddingValues) {
-    TabPage(stringResource(R.string.tab_exceptions), contentPadding) {
-        item { Text(stringResource(R.string.exceptions_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
-}
-
-@Composable
 fun SettingsScreen(
     loggedIn: Boolean,
     userId: String?,
