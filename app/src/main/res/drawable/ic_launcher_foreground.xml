@@ -2,7 +2,7 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="-32.64" android:translateY="-27.51" android:scaleX="0.19" android:scaleY="0.19">
+    <group android:translateX="-18.96" android:translateY="-14.64" android:scaleX="0.16" android:scaleY="0.16">
         <path android:pathData="M405,350a50,50 0,1 0,100 0a50,50 0,1 0,-100 0ZM306,382a39,39 0,1 0,78 0a39,39 0,1 0,-78 0ZM527,382a39,39 0,1 0,78 0a39,39 0,1 0,-78 0ZM372,558V500a83,83 0,0 1,166 0v58ZM287,533V482A45,45 0,0 1,332 437H374A103,103 0,0 0,352 500V533ZM625,533V482A45,45 0,0 0,580 437H536A103,103 0,0 1,558 500V533Z">
             <aapt:attr name="android:fillColor">
                 <gradient android:type="linear" android:startX="287" android:startY="558" android:endX="625" android:endY="300">

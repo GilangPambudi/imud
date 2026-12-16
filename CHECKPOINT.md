@@ -2,10 +2,15 @@
 
 Newest first. The full plan lives in the project doc "imud mobile: dokumen proyek".
 
+## 2026-12-16 · Icon size fix
+
+- **Built:** the launcher and themed icon were too large on the phone (edges almost touching the circle). Scaled down to size B, picked by Master from a preview cropped like the launcher.
+- **CI:** first run on this commit.
+
 ## 2026-12-16 · Iteration 0, checkpoint 3: list fetch test
 
-- **Built:** `assets/ig_fetch.js`, the web app's fetch logic ported to run inside an Instagram WebView (profile page, 12-per-page followers and following, 2.5 to 4 s pauses, 72 s rest on 429 up to 3 times, prefix search to fill gaps, complete at 98%), checked with a node test on mocked responses. A Fetch test screen runs it for a typed username with a log, live counts and the final result. New icon: the magnifier is gone, only the three people remain, a little larger.
-- **CI:** first run on this commit.
+- **Built:** `assets/ig_fetch.js`, the web app's fetch logic ported to run inside an Instagram WebView (profile page, 12-per-page followers and following, 2.5 to 4 s pauses, 72 s rest on 429 up to 3 times, prefix search to fill gaps, complete at 98%), checked with a node test on mocked responses. A Fetch test screen runs it for a typed username with a log, live counts and the final result. New icon: the magnifier is gone, only the three people remain.
+- **CI:** run 49760890728 green.
 - **Test on the phone:** run Fetch test for gilang.wib with the screen open; compare fetched counts with the profile. Pass = at least 98% of both lists, no 429.
 - **Open doubts:** real Instagram responses were never tested (only mocks); an account that follows nobody never counts as complete.
 - **Next:** depends on the result. Complete: iteration 1 (Room, snapshot service, Home, Result). Stuck near 500: decide with Master before building UI.
