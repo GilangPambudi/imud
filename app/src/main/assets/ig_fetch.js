@@ -4,6 +4,7 @@
   const COMPLETE_RATIO = 0.98;
   const SEARCH_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789_.";
   const MAX_PREFIX = 2;
+  const MAX_SEARCHES = 80;
   const cancelled = new Set();
   let running = null;
 
@@ -29,7 +30,7 @@
       waiters.set(token, resolve);
       bridge().wait(token, Math.round(ms));
     });
-  const isComplete = (fetched, expected) => expected > 0 && fetched >= Math.floor(expected * COMPLETE_RATIO);
+  const isComplete = (fetched, expected) => expected > 0 && fetched >= Math.ceil(expected * COMPLETE_RATIO);
 
   const decodeHtml = (v) =>
     v.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#039;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
@@ -145,9 +146,10 @@
     };
 
     const fillBySearch = async (userId, kind, expected, ids) => {
-      if (expected <= 0 || ids.size >= expected) return;
+      if (expected <= 0 || isComplete(ids.size, expected)) return;
       const queue = [...SEARCH_CHARS];
-      while (queue.length > 0 && ids.size < expected) {
+      let searches = 0;
+      while (queue.length > 0 && !isComplete(ids.size, expected) && searches++ < MAX_SEARCHES) {
         const prefix = queue.shift();
         await pause();
         let body;
