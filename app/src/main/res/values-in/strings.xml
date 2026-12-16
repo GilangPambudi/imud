@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tagline">Lihat siapa yang nggak follow balik di Instagram.</string>
+    <string name="home_wip">Masih dikerjakan: iterasi 0, checkpoint 1.</string>
+    <string name="home_version">Versi %1$s</string>
+</resources>
