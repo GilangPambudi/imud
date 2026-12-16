@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.pambudi.imud.engine.Session
+import dev.pambudi.imud.ui.FetchTestScreen
 import dev.pambudi.imud.ui.HomeScreen
 import dev.pambudi.imud.ui.LoginScreen
 import dev.pambudi.imud.ui.theme.ImudTheme
@@ -20,22 +21,23 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ImudTheme {
-                var showLogin by rememberSaveable { mutableStateOf(false) }
+                var screen by rememberSaveable { mutableStateOf("home") }
                 var loggedIn by rememberSaveable { mutableStateOf(Session.isLoggedIn()) }
-                if (showLogin) {
-                    LoginScreen(
+                when (screen) {
+                    "login" -> LoginScreen(
                         onLoggedIn = {
                             loggedIn = true
-                            showLogin = false
+                            screen = "home"
                             Toast.makeText(this, R.string.login_success, Toast.LENGTH_SHORT).show()
                         },
-                        onClose = { showLogin = false },
+                        onClose = { screen = "home" },
                     )
-                } else {
-                    HomeScreen(
+                    "fetch" -> FetchTestScreen(onClose = { screen = "home" })
+                    else -> HomeScreen(
                         loggedIn = loggedIn,
                         userId = if (loggedIn) Session.userId() else null,
-                        onLogin = { showLogin = true },
+                        onLogin = { screen = "login" },
+                        onFetchTest = { screen = "fetch" },
                         onLogout = {
                             Session.logout()
                             loggedIn = false

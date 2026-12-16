@@ -28,7 +28,7 @@ import dev.pambudi.imud.BuildConfig
 import dev.pambudi.imud.R
 
 @Composable
-fun HomeScreen(loggedIn: Boolean, userId: String?, onLogin: () -> Unit, onLogout: () -> Unit) {
+fun HomeScreen(loggedIn: Boolean, userId: String?, onLogin: () -> Unit, onFetchTest: () -> Unit, onLogout: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier
@@ -57,6 +57,9 @@ fun HomeScreen(loggedIn: Boolean, userId: String?, onLogin: () -> Unit, onLogout
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                 )
+                Button(onClick = onFetchTest, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(stringResource(R.string.fetch_test))
+                }
                 OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.logout))
                 }
