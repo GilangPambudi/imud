@@ -66,5 +66,6 @@
     <string name="err_network">Koneksi ke Instagram putus.</string>
     <string name="err_load">Instagram nggak kebuka. Cek internet lalu coba lagi.</string>
     <string name="err_timeout">Snapshot dihentikan sistem.</string>
+    <string name="err_username_unknown">imud belum tahu username kamu. Cek akunmu sekali lewat Akun lain, setelah itu Snapshot baru bisa dipakai.</string>
     <string name="err_stale">Snapshot berhenti karena app ditutup.</string>
 </resources>

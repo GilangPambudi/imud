@@ -186,12 +186,16 @@
 
     const resolveUsername = async () => {
       if (job.username) return job.username;
-      const res = await get(`/api/v1/users/${encodeURIComponent(job.userId ?? "")}/info/`);
       let name;
       try {
-        name = JSON.parse(res.text).user?.username;
+        const res = await fetch(`/api/v1/users/${encodeURIComponent(job.userId ?? "")}/info/`, {
+          headers: { "X-IG-App-ID": APP_ID, "X-Requested-With": "XMLHttpRequest" },
+          credentials: "include",
+        });
+        name = JSON.parse(await res.text()).user?.username;
       } catch {}
-      if (!name) throw new IgError("not_found", "Username akun login nggak ketemu.");
+      check();
+      if (!name) throw new IgError("username_unknown", "Username akun login nggak ketemu.");
       return String(name);
     };
 

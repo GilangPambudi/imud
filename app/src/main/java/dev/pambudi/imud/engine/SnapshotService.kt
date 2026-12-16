@@ -215,7 +215,7 @@ class SnapshotService : Service() {
                 injected = true
                 main.removeCallbacks(loadTimeout)
                 val job = JSONObject().put("jobId", jobId).put("userId", ownerId)
-                targetUsername?.let { job.put("username", it) }
+                (targetUsername ?: Prefs.username(ownerId))?.let { job.put("username", it) }
                 resumeIds?.let { (followers, following) ->
                     val resume = JSONObject()
                     if (followers.isNotEmpty()) resume.put("followers", JSONArray(followers))
@@ -302,6 +302,7 @@ class SnapshotService : Service() {
         "not_found" -> "not_found" to getString(R.string.err_not_found)
         "private" -> "private" to getString(R.string.err_private)
         "network" -> "network" to getString(R.string.err_network)
+        "username_unknown" -> "not_found" to getString(R.string.err_username_unknown)
         else -> "unknown" to message
     }
 
@@ -316,7 +317,7 @@ class SnapshotService : Service() {
             val p = JSONObject(json)
             val userId = p.optString("userId")
             val username = p.optString("username")
-            if (targetUsername == null && userId == ownerId) Prefs.setUsername(ownerId, username)
+            if (userId == ownerId && username.isNotBlank()) Prefs.setUsername(ownerId, username)
             val followers = p.optInt("followers")
             val following = p.optInt("following")
             bg {

@@ -14,6 +14,9 @@ class ImudApp : Application() {
         Prefs.init(this)
         Notifier.createChannels(this)
         if (SnapshotService.live.value == null) Db.failStaleRunning(getString(R.string.err_stale))
+        Db.snapshots.value
+            .firstOrNull { it.targetIgId.isNotEmpty() && it.targetIgId == it.ownerIgId && it.targetUsername.isNotBlank() }
+            ?.let { if (Prefs.username(it.ownerIgId) == null) Prefs.setUsername(it.ownerIgId, it.targetUsername) }
         Scheduler.rearmIfLost(this)
     }
 }

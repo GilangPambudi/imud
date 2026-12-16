@@ -68,5 +68,6 @@
     <string name="err_network">Lost the connection to Instagram.</string>
     <string name="err_load">Instagram did not load. Check your internet and try again.</string>
     <string name="err_timeout">The snapshot was stopped by the system.</string>
+    <string name="err_username_unknown">imud doesn\'t know your username yet. Check your own account once with Other account, then New snapshot works.</string>
     <string name="err_stale">The snapshot stopped because the app was closed.</string>
 </resources>
