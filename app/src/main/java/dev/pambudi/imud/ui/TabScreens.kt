@@ -81,35 +81,3 @@ fun ExceptionsScreen(contentPadding: PaddingValues) {
         item { Text(stringResource(R.string.exceptions_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
-
-@Composable
-fun SettingsScreen(
-    loggedIn: Boolean,
-    userId: String?,
-    onLogin: () -> Unit,
-    onLogout: () -> Unit,
-    onFetchTest: () -> Unit,
-    contentPadding: PaddingValues,
-) {
-    TabPage(stringResource(R.string.tab_settings), contentPadding) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.settings_account), style = MaterialTheme.typography.titleSmall)
-                if (loggedIn) {
-                    Text("@${Prefs.username(userId) ?: userId.orEmpty()}", style = MaterialTheme.typography.bodyLarge)
-                    OutlinedButton(onClick = onLogout) { Text(stringResource(R.string.logout)) }
-                } else {
-                    OutlinedButton(onClick = onLogin) { Text(stringResource(R.string.login_button)) }
-                }
-            }
-        }
-        item { TextButton(onClick = onFetchTest) { Text(stringResource(R.string.fetch_test)) } }
-        item {
-            Text(
-                stringResource(R.string.home_version, BuildConfig.VERSION_NAME),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}

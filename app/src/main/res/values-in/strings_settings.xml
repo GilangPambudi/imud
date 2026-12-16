@@ -34,4 +34,76 @@
     <string name="notif_sched_failed_title">Snapshot terjadwal gagal</string>
     <string name="notif_sched_offline">Snapshot terjadwal gagal: nggak ada internet.</string>
     <string name="notif_sched_start_failed">Snapshot terjadwal nggak bisa mulai. Buka imud lalu coba lagi.</string>
+
+    <string name="s_account">Akun</string>
+    <string name="s_snapshots">Snapshot</string>
+    <string name="s_look">Tampilan</string>
+    <string name="s_data">Data</string>
+    <string name="s_about">Tentang</string>
+
+    <string name="not_signed_in">Belum masuk</string>
+    <string name="account_active">Aktif</string>
+    <string name="last_login">Login terakhir %1$s</string>
+    <string name="add_account">Tambah akun</string>
+    <string name="logout_named">Keluar \@%1$s</string>
+    <string name="logout_title">Keluar dari \@%1$s?</string>
+    <string name="logout_body">Login Instagram di HP ini dihapus.</string>
+    <string name="logout_delete">Hapus juga snapshot akun ini</string>
+
+    <string name="notif_changes">Notifikasi perubahan</string>
+    <string name="notif_changes_sub">Kabari kalau ada yang berhenti follow</string>
+    <string name="notif_off">Notifikasi mati. Progres cuma kelihatan di app.</string>
+    <string name="allow_notifications">Izinkan notifikasi</string>
+
+    <string name="theme">Tema</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_system">Sistem</string>
+    <string name="dynamic_color">Warna wallpaper</string>
+    <string name="dynamic_color_sub">Ambil warna app dari wallpaper</string>
+    <string name="nav_style">Navigasi bawah</string>
+    <string name="nav_classic">Klasik</string>
+    <string name="nav_pill">Pill</string>
+    <string name="nav_pill_label">Pill + label</string>
+    <string name="nav_autohide">Sembunyi saat scroll</string>
+    <string name="nav_autohide_sub">Bar turun saat kamu scroll ke bawah</string>
+    <string name="tab_order">Urutan tab</string>
+    <string name="tab_order_desc">Naikkan atau turunkan tab.</string>
+    <string name="move_up">Naikkan</string>
+    <string name="move_down">Turunkan</string>
+    <string name="language">Bahasa</string>
+
+    <string name="data_for">Data \@%1$s</string>
+    <plurals name="data_size">
+        <item quantity="other">%1$d snapshot · %2$s</item>
+    </plurals>
+    <string name="data_empty">Belum ada snapshot tersimpan.</string>
+    <string name="delete">Hapus</string>
+    <string name="del_all_title">Hapus semua snapshot \@%1$s?</string>
+    <plurals name="del_all_body">
+        <item quantity="other">%1$d snapshot dihapus dari HP ini. Nggak bisa dibatalkan.</item>
+    </plurals>
+
+    <string name="licence">Lisensi MIT · kode di GitHub</string>
+    <string name="open">Buka</string>
+    <string name="fetch_test_sub">Alat debug buat menarik satu daftar</string>
+    <string name="about_version">imud %1$s (%2$d)</string>
+
+    <string name="update_app">Update app</string>
+    <string name="update_check">Cek</string>
+    <string name="update_checking">Mengecek…</string>
+    <string name="update_up_to_date">Kamu sudah pakai versi terbaru</string>
+    <string name="update_permission">Izinkan imud memasang app, lalu balik ke sini.</string>
+    <string name="update_downloading">Mengunduh %1$d%%</string>
+    <string name="update_installing">Membuka layar instal…</string>
+    <string name="update_debug_only">%1$s tersedia. Build debug nggak memasang update.</string>
+    <string name="update_error_none">Nggak ada rilis yang berisi APK.</string>
+    <string name="update_error_network">GitHub nggak bisa dihubungi. Cek internet lalu coba lagi.</string>
+    <string name="update_error_checksum">File update rusak. Coba unduh lagi.</string>
+    <string name="update_error_no_checksum">Rilis ini nggak punya checksum SHA-256, jadi nggak dipasang.</string>
+    <string name="update_available_title">imud %1$s tersedia</string>
+    <string name="update_no_notes">Nggak ada catatan rilis.</string>
+    <string name="update_action_update">Unduh</string>
+    <string name="update_action_later">Nanti</string>
+    <string name="update_install_failed">Gagal memasang: %1$s</string>
 </resources>

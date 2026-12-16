@@ -103,8 +103,7 @@ private val AppTypography = Typography().run {
 }
 
 @Composable
-fun ImudTheme(dynamic: Boolean = true, content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun ImudTheme(dark: Boolean = isSystemInDarkTheme(), dynamic: Boolean = true, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val scheme: ColorScheme = when {
         dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
