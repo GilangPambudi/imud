@@ -15,6 +15,20 @@
   }
 
   const bridge = () => window.ImudBridge;
+  const waiters = new Map();
+  let waitSeq = 0;
+  window.imudWake = (token) => {
+    const resolve = waiters.get(token);
+    waiters.delete(token);
+    resolve?.();
+  };
+  const tick = (ms) =>
+    new Promise((resolve) => {
+      if (typeof bridge()?.wait !== "function") return setTimeout(resolve, ms);
+      const token = String(++waitSeq);
+      waiters.set(token, resolve);
+      bridge().wait(token, Math.round(ms));
+    });
   const isComplete = (fetched, expected) => expected > 0 && fetched >= Math.floor(expected * COMPLETE_RATIO);
 
   const decodeHtml = (v) =>
@@ -62,7 +76,7 @@
       while (Date.now() < end) {
         check();
         onTick?.(end - Date.now());
-        await new Promise((r) => setTimeout(r, Math.max(0, Math.min(1000, end - Date.now()))));
+        await tick(Math.max(0, Math.min(1000, end - Date.now())));
       }
       check();
     };

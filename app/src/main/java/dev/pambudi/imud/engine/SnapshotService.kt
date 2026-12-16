@@ -307,6 +307,11 @@ class SnapshotService : Service() {
 
     private inner class Bridge {
         @JavascriptInterface
+        fun wait(token: String, ms: Int) {
+            main.postDelayed({ webView?.evaluateJavascript("window.imudWake(${JSONObject.quote(token)})", null) }, ms.toLong().coerceAtLeast(0))
+        }
+
+        @JavascriptInterface
         fun onProfile(id: String, json: String) {
             val p = JSONObject(json)
             val userId = p.optString("userId")

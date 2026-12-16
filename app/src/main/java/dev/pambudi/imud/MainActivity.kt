@@ -9,6 +9,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +43,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             ImudTheme(dark = dark, dynamic = settings.dynamicColor) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 AppRoot(
                     onLoggedIn = { Toast.makeText(this, R.string.login_success, Toast.LENGTH_SHORT).show() },
                     openRequest = openRequest,
@@ -47,6 +52,7 @@ class MainActivity : ComponentActivity() {
                         intent?.removeExtra(Notifier.EXTRA_OPEN)
                     },
                 )
+                }
             }
         }
     }
