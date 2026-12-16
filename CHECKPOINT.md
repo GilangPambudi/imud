@@ -2,6 +2,13 @@
 
 Newest first. The full plan lives in the project doc "imud mobile: dokumen proyek".
 
+## 2026-12-16 · Release v1.0.0
+
+- **First real run:** followers 683 / 684 with Master's own session on the phone, well past the ~500 cap of the web version. Following waited while the gap search hunted for 1 missing account.
+- **Fixed before release:** dark mode text (no Surface, so text fell back to black), JS pauses moved to a Kotlin timer (hidden WebView throttles setTimeout), own-account snapshot no longer loops on the users/info 429, gap search only below 98% and capped at 80 searches, 98% rounds up.
+- **Decisions with Master:** release v1.0.0 now; the old web `main` moves to `legacy-web`, `mobile` becomes `main`.
+- **Next:** Master tests the in-app update with the next build.
+
 ## 2026-12-16 · Iterations 2 to 5: lists, history, schedule, settings
 
 - **Built (iterations 2 and 3, subagent A):** check another account (sheet with username or link), Fill in from saved ids, Changes tab, History with filters, swipe to archive and delete, open in Instagram, CSV export through the share sheet, exceptions, A to Z sort, Coil 3.6.3 avatars.

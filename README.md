@@ -4,12 +4,12 @@
 
 **An Android app that shows who doesn't follow you back on Instagram, straight from your phone.**
 
-[![Build](https://img.shields.io/github/actions/workflow/status/GilangPambudi/imud/build.yml?branch=mobile&style=flat-square&label=Build)](https://github.com/GilangPambudi/imud/actions/workflows/build.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/GilangPambudi/imud/build.yml?branch=main&style=flat-square&label=Build)](https://github.com/GilangPambudi/imud/actions/workflows/build.yml)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B%20(API%2026)-1B7F5C?style=flat-square)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-[Features](#features) · [How it works](#how-it-works) · [Build](#build) · [Privacy](#privacy)
+[Features](#features) · [Install](#install) · [How it works](#how-it-works) · [Build](#build) · [Privacy](#privacy)
 
 </div>
 
@@ -17,7 +17,11 @@
 
 A personal tool: private, sideloaded and used on one phone. Not affiliated with Instagram or Meta.
 
-The earlier web version of imud lives in this repository's history and will move to the `legacy-web` branch.
+The earlier web version of imud lives on the [`legacy-web`](https://github.com/GilangPambudi/imud/tree/legacy-web) branch.
+
+## Install
+
+Download the APK from the [latest release](https://github.com/GilangPambudi/imud/releases/latest) and open it on the phone. Later versions install from Settings, Check for updates.
 
 ## Features
 
