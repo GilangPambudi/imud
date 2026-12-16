@@ -29,6 +29,8 @@ import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -71,6 +73,7 @@ fun PillNavBar(
     pagePosition: Float,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    showLabels: Boolean = true,
 ) {
     val slots = remember(tabs) { mutableStateMapOf<Int, Rect>() }
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -126,18 +129,40 @@ fun PillNavBar(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                         ) {
-                            Icon(if (selected) tab.selected else tab.icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
-                            Text(
-                                label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-                                color = tint,
-                                maxLines = 1,
-                            )
+                            Icon(if (selected) tab.selected else tab.icon, contentDescription = label, tint = tint, modifier = Modifier.size(if (showLabels) 22.dp else 24.dp))
+                            if (showLabels) {
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                                    color = tint,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+fun ClassicNavBar(tabs: List<MainTab>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    NavigationBar(modifier) {
+        tabs.forEachIndexed { index, tab ->
+            val on = index == selected
+            NavigationBarItem(
+                selected = on,
+                onClick = { onSelect(index) },
+                icon = { Icon(if (on) tab.selected else tab.icon, null) },
+                label = { Text(stringResource(tab.label), maxLines = 1) },
+            )
+        }
+    }
+}
+
+fun orderedTabs(order: List<String>): List<MainTab> {
+    val saved = order.mapNotNull { name -> MainTab.entries.firstOrNull { it.name.equals(name, ignoreCase = true) } }.distinct()
+    return saved + MainTab.entries.filterNot { it in saved }
 }

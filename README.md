@@ -21,10 +21,15 @@ The earlier web version of imud lives in this repository's history and will move
 
 ## Features
 
-- **One-tap snapshot** of your own account that keeps running with the screen off, with progress in a notification.
-- **Live feed** of the accounts found while a snapshot runs.
-- **Three lists**: not following back, fans and mutuals, with search and a copy button on every account.
-- **History** of every snapshot on the phone.
+- **One-tap snapshot** of your own account that keeps running with the screen off, with progress in a notification and a live feed of the accounts found.
+- **Three lists**: not following back, fans and mutuals, with search, A to Z sort, copy, and open in the Instagram app.
+- **Changes** since the last complete snapshot: who unfollowed you, new followers, and who you followed or unfollowed.
+- **Other accounts**: check any public account, or a private one you follow, by username or profile link.
+- **History** per account with filters, swipe to archive (with undo) and delete. Fill in an incomplete snapshot without starting over.
+- **Exceptions** to hide celebrities or brands from your results, and **CSV export** of any list.
+- **Scheduled snapshots**, daily or weekly. They wait for the network and survive reboots and app updates, with a notification when someone unfollows you.
+- **Several Instagram accounts** on one phone, sign out with or without deleting their snapshots, and data size per account.
+- Light, dark or system theme with wallpaper colours, English or Bahasa Indonesia, a choice of navigation bar style and tab order, and **in-app updates** from GitHub Releases with a SHA-256 check.
 
 ## How it works
 

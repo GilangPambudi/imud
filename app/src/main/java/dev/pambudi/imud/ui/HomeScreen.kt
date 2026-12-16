@@ -170,6 +170,7 @@ fun HomeScreen(
                 TextButton(onClick = { online = SnapshotService.isOnline(context) }) { Text(stringResource(R.string.no_internet)) }
             }
         }
+        item { ScheduleCard() }
         if (current != null && current.recent.isNotEmpty()) {
             item {
                 Text(stringResource(R.string.found_live), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
