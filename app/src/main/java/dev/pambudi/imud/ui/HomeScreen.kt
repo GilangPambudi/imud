@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -37,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,17 +74,37 @@ fun HomeScreen(
     val live by SnapshotService.live.collectAsStateWithLifecycle()
     val own = snapshots.filter { it.ownerIgId == userId && it.targetIgId == userId }
     val latest = own.firstOrNull { it.status != Status.RUNNING }
+    val others = snapshots
+        .filter { it.ownerIgId == userId && it.targetIgId != userId && it.status != Status.RUNNING && it.targetUsername.isNotEmpty() }
+        .distinctBy { it.targetUsername.lowercase() }
+        .take(5)
     var online by remember { mutableStateOf(SnapshotService.isOnline(context)) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    var pendingUsername by rememberSaveable { mutableStateOf<String?>(null) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        SnapshotService.start(context)
+        SnapshotService.start(context, pendingUsername)
     }
 
-    fun startSnapshot() {
+    fun startSnapshot(username: String? = null) {
         online = SnapshotService.isOnline(context)
         if (!online) return
+        pendingUsername = username
         val needsPermission = Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else SnapshotService.start(context)
+        if (needsPermission) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else SnapshotService.start(context, username)
+    }
+
+    if (sheetOpen) {
+        NewSnapshotSheet(
+            ownUsername = Prefs.username(userId),
+            recent = others.take(3).map { it.targetUsername },
+            running = live != null,
+            onStart = {
+                sheetOpen = false
+                startSnapshot(it)
+            },
+            onDismiss = { sheetOpen = false },
+        )
     }
 
     LazyColumn(
@@ -129,11 +152,18 @@ fun HomeScreen(
             }
         }
         item {
-            Button(
-                onClick = { startSnapshot() },
-                enabled = current == null && online,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) { Text(stringResource(R.string.new_snapshot)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { startSnapshot() },
+                    enabled = current == null && online,
+                    modifier = Modifier.weight(1f).height(56.dp),
+                ) { Text(stringResource(R.string.new_snapshot)) }
+                FilledTonalButton(
+                    onClick = { sheetOpen = true },
+                    enabled = current == null && online,
+                    modifier = Modifier.height(56.dp),
+                ) { Text(stringResource(R.string.other_account)) }
+            }
             if (current != null) {
                 Text(stringResource(R.string.another_running), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             } else if (!online) {
@@ -145,6 +175,31 @@ fun HomeScreen(
                 Text(stringResource(R.string.found_live), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             }
             items(current.recent, key = { it.kind + it.user.id }) { FoundRow(it) }
+        }
+        if (others.isNotEmpty()) {
+            item {
+                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.recent_other), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+                    others.forEachIndexed { i, s ->
+                        Surface(
+                            onClick = { onOpenResult(s.id) },
+                            shape = groupShape(i, others.size),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(Modifier.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Avatar(s.targetUsername)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("@${s.targetUsername}", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(fmtDate(s.createdAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                StatusBadge(s)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

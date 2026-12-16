@@ -34,7 +34,7 @@ import dev.pambudi.imud.data.Db
 import dev.pambudi.imud.data.Prefs
 
 @Composable
-private fun TabPage(title: String, contentPadding: PaddingValues, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+internal fun TabPage(title: String, contentPadding: PaddingValues, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
@@ -44,34 +44,6 @@ private fun TabPage(title: String, contentPadding: PaddingValues, content: andro
             Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 8.dp))
         }
         content()
-    }
-}
-
-@Composable
-fun HistoryScreen(onOpenResult: (Long) -> Unit, contentPadding: PaddingValues) {
-    val snapshots by Db.snapshots.collectAsStateWithLifecycle()
-    TabPage(stringResource(R.string.tab_history), contentPadding) {
-        if (snapshots.isEmpty()) {
-            item { Text(stringResource(R.string.history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        items(snapshots, key = { it.id }) { s ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onOpenResult(s.id) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Avatar(s.targetUsername)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("@${s.targetUsername}", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        "${fmtDate(s.createdAt)} · ${fmt(s.fetchedFollowers)} / ${fmt(s.fetchedFollowing)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                StatusBadge(s)
-            }
-        }
     }
 }
 

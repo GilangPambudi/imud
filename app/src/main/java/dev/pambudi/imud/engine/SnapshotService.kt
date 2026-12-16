@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import dev.pambudi.imud.R
 import dev.pambudi.imud.data.Db
 import dev.pambudi.imud.data.IgUser
+import dev.pambudi.imud.data.Lists
 import dev.pambudi.imud.data.Prefs
 import dev.pambudi.imud.data.Status
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +54,7 @@ class SnapshotService : Service() {
         const val ACTION_STOP = "dev.pambudi.imud.action.STOP"
         private const val EXTRA_USERNAME = "username"
         private const val EXTRA_SOURCE = "source"
+        private const val EXTRA_RESUME = "resume"
         private const val LOAD_TIMEOUT_MS = 60_000L
         private const val CANCEL_GRACE_MS = 5_000L
 
@@ -65,10 +67,11 @@ class SnapshotService : Service() {
             return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
         }
 
-        fun start(context: Context, username: String? = null, source: String = "manual") {
+        fun start(context: Context, username: String? = null, source: String = "manual", resumeId: Long = 0L) {
             val intent = Intent(context, SnapshotService::class.java)
                 .putExtra(EXTRA_USERNAME, username)
                 .putExtra(EXTRA_SOURCE, source)
+                .putExtra(EXTRA_RESUME, resumeId)
             ContextCompat.startForegroundService(context, intent)
         }
 
@@ -84,6 +87,7 @@ class SnapshotService : Service() {
     private var snapshotId = 0L
     private var ownerId = ""
     private var targetUsername: String? = null
+    private var resumeIds: Pair<List<String>, List<String>>? = null
     private var jobId = ""
     private var injected = false
     private var finished = false
@@ -123,15 +127,31 @@ class SnapshotService : Service() {
         }
         ownerId = owner
         targetUsername = intent?.getStringExtra(EXTRA_USERNAME)?.takeIf { it.isNotBlank() }
-        val own = targetUsername == null
-        snapshotId = Db.create(
-            ownerIgId = owner,
-            targetIgId = if (own) owner else "",
-            targetUsername = targetUsername ?: Prefs.username(owner).orEmpty(),
-            source = intent?.getStringExtra(EXTRA_SOURCE) ?: "manual",
-        )
+        val resume = intent?.getLongExtra(EXTRA_RESUME, 0L)?.let { Db.snapshot(it) }
+        if (resume != null) {
+            snapshotId = resume.id
+            if (resume.targetIgId != owner) targetUsername = resume.targetUsername
+            Lists.reopen(resume.id)
+            val (followers, following) = Lists.resumeIds(resume.id)
+            resumeIds = followers to following
+            positions["followers"] = followers.size
+            positions["following"] = following.size
+            _live.value = LiveSnapshot(
+                snapshotId = snapshotId, phase = "profile",
+                followers = followers.size, followersTotal = resume.followersCount,
+                following = following.size, followingTotal = resume.followingCount,
+            )
+        } else {
+            val own = targetUsername == null
+            snapshotId = Db.create(
+                ownerIgId = owner,
+                targetIgId = if (own) owner else "",
+                targetUsername = targetUsername ?: Prefs.username(owner).orEmpty(),
+                source = intent?.getStringExtra(EXTRA_SOURCE) ?: "manual",
+            )
+            _live.value = LiveSnapshot(snapshotId = snapshotId, phase = "profile")
+        }
         jobId = "snap-$snapshotId"
-        _live.value = LiveSnapshot(snapshotId = snapshotId, phase = "profile")
         acquireWakeLock()
         main.post { createWebView() }
         return START_NOT_STICKY
@@ -196,6 +216,12 @@ class SnapshotService : Service() {
                 main.removeCallbacks(loadTimeout)
                 val job = JSONObject().put("jobId", jobId).put("userId", ownerId)
                 targetUsername?.let { job.put("username", it) }
+                resumeIds?.let { (followers, following) ->
+                    val resume = JSONObject()
+                    if (followers.isNotEmpty()) resume.put("followers", JSONArray(followers))
+                    if (following.isNotEmpty()) resume.put("following", JSONArray(following))
+                    job.put("resume", resume)
+                }
                 view?.evaluateJavascript(script) {
                     view.evaluateJavascript("window.imudRun(${JSONObject.quote(job.toString())})", null)
                 }

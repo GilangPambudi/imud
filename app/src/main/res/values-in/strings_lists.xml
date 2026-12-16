@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="other_account">Akun lain</string>
+    <string name="recent_other">Akun lain yang dicek</string>
+    <string name="check_other">Cek akun lain</string>
+    <string name="user_or_link">Username atau link profil</string>
+    <string name="start_snapshot">Mulai</string>
+    <string name="invalid_username">Username cuma boleh huruf, angka, titik, dan garis bawah</string>
+    <string name="will_check">Akan mengecek @%1$s</string>
+    <string name="private_note">Akun private harus di-follow @%1$s. Daftar akun lain bisa nggak lengkap.</string>
+
+    <string name="changes">Perubahan</string>
+    <string name="unfollowed_you">Berhenti follow</string>
+    <string name="new_followers">Follower baru</string>
+    <string name="you_unfollowed">Kamu unfollow</string>
+    <string name="you_followed">Kamu follow baru</string>
+    <string name="no_base">Belum ada pembanding. Perubahan muncul mulai snapshot kedua.</string>
+    <string name="changes_none">Nggak ada</string>
+
+    <string name="fill_in">Lengkapi</string>
+    <string name="fill_note">Instagram memotong sebagian daftar ini. Lengkapi melanjutkan dari titik berhenti.</string>
+    <string name="export_csv">Ekspor CSV</string>
+    <string name="snapshot_archive">Arsipkan</string>
+    <string name="snapshot_unarchive">Keluarkan dari arsip</string>
+    <string name="snapshot_delete">Hapus</string>
+    <string name="snapshot_open">Buka</string>
+    <string name="more_options">Opsi lain</string>
+    <string name="open_in_instagram">Buka di Instagram</string>
+    <string name="exclude">Kecualikan</string>
+    <string name="unexclude">Hapus dari pengecualian</string>
+    <string name="excluded_n">%1$d dikecualikan</string>
+    <string name="excluded_show">Tampilkan</string>
+    <string name="excluded_hide">Sembunyikan</string>
+    <string name="excluded_tag">dikecualikan</string>
+    <string name="sort_instagram">Instagram</string>
+    <string name="sort_az">A sampai Z</string>
+    <string name="empty_nfb">Semua yang kamu follow, follow balik.</string>
+    <string name="empty_fans">Semua follower sudah kamu follow balik.</string>
+    <string name="empty_mutuals">Belum ada mutual.</string>
+    <string name="exc_added">\@%1$s dikecualikan</string>
+    <string name="exc_removed">\@%1$s dihapus dari pengecualian</string>
+    <string name="snapshot_archived">Snapshot diarsipkan</string>
+    <string name="snapshot_unarchived">Snapshot dikeluarkan dari arsip</string>
+    <string name="snapshot_deleted">Snapshot dihapus</string>
+    <string name="undo">Urungkan</string>
+
+    <string name="all_accounts">Semua akun</string>
+    <string name="show_archived">Tampilkan arsip</string>
+    <string name="source_manual">Manual</string>
+    <string name="source_scheduled">Terjadwal</string>
+    <string name="archived_tag">diarsipkan</string>
+    <string name="delete_title">Hapus snapshot ini?</string>
+    <string name="delete_body">Snapshot %1$s beserta daftarnya dihapus dari HP ini.</string>
+
+    <string name="exc_desc">Akun di sini nggak muncul di Nggak follback dan Perubahan. Cocok buat artis atau brand.</string>
+    <string name="exc_empty">Belum ada pengecualian. Tandai dari menu akun di hasil snapshot.</string>
+    <string name="exc_add">Tambah</string>
+    <string name="exc_add_title">Tambah pengecualian</string>
+    <string name="exc_add_body">Akun ini disembunyikan dari Nggak follback dan Perubahan.</string>
+    <string name="exc_added_on">Ditambah %1$s</string>
+</resources>
