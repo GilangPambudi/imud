@@ -2,12 +2,14 @@
 
 Newest first. The full plan lives in the project doc "imud mobile: dokumen proyek".
 
-## 2026-12-16 · Release v1.0.0
+## 2026-12-16 · Before the v1.0.0 release (handoff)
 
-- **First real run:** followers 683 / 684 with Master's own session on the phone, well past the ~500 cap of the web version. Following waited while the gap search hunted for 1 missing account.
-- **Fixed before release:** dark mode text (no Surface, so text fell back to black), JS pauses moved to a Kotlin timer (hidden WebView throttles setTimeout), own-account snapshot no longer loops on the users/info 429, gap search only below 98% and capped at 80 searches, 98% rounds up.
-- **Decisions with Master:** release v1.0.0 now; the old web `main` moves to `legacy-web`, `mobile` becomes `main`.
-- **Next:** Master tests the in-app update with the next build.
+- **First real run:** followers 683 / 684 with Master's own session on the phone, well past the ~500 cap of the web version. Following stayed at 0 / 675 because the gap search kept hunting for 1 missing follower (fixed in 579ff60).
+- **Fixed today:** dark mode text (no Surface, so text fell back to black), JS pauses moved to a Kotlin timer (hidden WebView throttles setTimeout), own-account snapshot no longer loops on the users/info 429 (it uses the saved username), gap search only below 98% and capped at 80 searches, 98% rounds up (2 of 3 was counted complete).
+- **CI:** build 10 (c3ddde1) green; run 49777387831 on 1c2157a was still running at handoff.
+- **Decisions with Master:** release v1.0.0 now, together with the branch swap: copy the current web `main` (13fff9f) to a new `legacy-web` branch, make `main` point at `mobile`, then dispatch build.yml on `main` with `version=v1.0.0` (CI creates the tag; never push tags). The README already says `legacy-web` and the badge points at `main`.
+- **Open bug from Master:** Settings, profile row shows `@<user id>` instead of the username. The username is only known after a snapshot of the own profile (Prefs.username); before c3ddde1 it was never saved. Check after build 10+ whether it fills in; if not, save the username at login or fetch it once from the profile page.
+- **Still to do:** release + branch swap; Master tests the in-app update from v1.0.0 to the next release; doc section 9 and the storage note (SQLite instead of Room); page size 12 stays until Master decides.
 
 ## 2026-12-16 · Iterations 2 to 5: lists, history, schedule, settings
 
