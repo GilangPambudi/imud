@@ -1,0 +1,1 @@
+ALTER TABLE `snapshots` ADD `archived` boolean DEFAULT false NOT NULL;

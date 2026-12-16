@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1795506585509,
+      "tag": "0000_chilly_jack_murdock",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1795508397545,
+      "tag": "0001_normal_lethal_legion",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1795509256942,
+      "tag": "0002_lethal_killer_shrike",
+      "breakpoints": true
+    }
+  ]
+}
