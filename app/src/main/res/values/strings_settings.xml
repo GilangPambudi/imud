@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_sign_in">Sign in</string>
+    <string name="ob_notif_title">Allow notifications</string>
+    <string name="ob_notif_desc">See snapshot progress, and find out when someone unfollows you.</string>
+    <string name="ob_battery_title">Unrestricted battery</string>
+    <string name="ob_battery_desc">Lets scheduled snapshots run while the phone is asleep. Optional: without it, a schedule can run late.</string>
+    <string name="ob_allow">Allow</string>
+    <string name="ob_allowed">Allowed</string>
+    <string name="ob_skip">Skip</string>
+    <string name="ob_next">Next</string>
+    <string name="ob_finish">Get started</string>
+
+    <string name="schedule">Schedule</string>
+    <string name="schedule_desc">Snapshot of your own account, in the background</string>
+    <string name="schedule_mode_off">Off</string>
+    <string name="schedule_daily">Daily</string>
+    <string name="schedule_weekly">Weekly</string>
+    <string name="schedule_day">Day</string>
+    <string name="schedule_time">Time</string>
+    <string name="schedule_other_time">Other</string>
+    <string name="schedule_done">Done</string>
+    <string name="schedule_off">Schedule off</string>
+    <string name="schedule_next">Next snapshot %1$s</string>
+    <string name="battery_warn">Schedules may run late because of battery saving.</string>
+    <string name="battery_fix">Fix</string>
+
+    <string name="notif_channel_changes">Changes</string>
+    <plurals name="notif_unfollow">
+        <item quantity="one">%1$d account unfollowed you</item>
+        <item quantity="other">%1$d accounts unfollowed you</item>
+    </plurals>
+    <string name="notif_unfollow_body">Snapshot of \@%1$s finished. Tap to see who.</string>
+    <string name="notif_rate_limit">Instagram is limiting requests. Try again around %1$s.</string>
+    <string name="notif_sched_failed_title">Scheduled snapshot failed</string>
+    <string name="notif_sched_offline">Scheduled snapshot failed: no internet.</string>
+    <string name="notif_sched_start_failed">The scheduled snapshot could not start. Open imud and try again.</string>
+</resources>

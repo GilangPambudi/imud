@@ -117,7 +117,7 @@ class SnapshotService : Service() {
 
         val owner = Session.userId()
         if (owner == null) {
-            Notifier.status(this, getString(R.string.err_title), getString(R.string.err_session))
+            Notifier.failed(this, "session", getString(R.string.err_session))
             stopSelfNow()
             return START_NOT_STICKY
         }
@@ -259,7 +259,7 @@ class SnapshotService : Service() {
             )
         }
         _live.value = null
-        if (status == Status.FAILED && message != null) Notifier.status(this, getString(R.string.err_title), message)
+        if (status == Status.FAILED && message != null) Notifier.failed(this, code, message)
         stopSelfNow()
     }
 
@@ -358,6 +358,7 @@ class SnapshotService : Service() {
                             put("phase", "")
                         },
                     )
+                    Notifier.afterSnapshot(applicationContext, sid)
                 }
                 _live.value = null
                 stopSelfNow()

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_sign_in">Masuk</string>
+    <string name="ob_notif_title">Izinkan notifikasi</string>
+    <string name="ob_notif_desc">Lihat progres snapshot, dan tahu kalau ada yang berhenti follow kamu.</string>
+    <string name="ob_battery_title">Baterai tanpa batasan</string>
+    <string name="ob_battery_desc">Biar snapshot terjadwal tetap jalan saat HP tidur. Opsional: tanpa ini, jadwal bisa telat.</string>
+    <string name="ob_allow">Izinkan</string>
+    <string name="ob_allowed">Sudah diizinkan</string>
+    <string name="ob_skip">Lewati</string>
+    <string name="ob_next">Lanjut</string>
+    <string name="ob_finish">Mulai</string>
+
+    <string name="schedule">Jadwal</string>
+    <string name="schedule_desc">Snapshot akun sendiri, jalan di latar</string>
+    <string name="schedule_mode_off">Mati</string>
+    <string name="schedule_daily">Harian</string>
+    <string name="schedule_weekly">Mingguan</string>
+    <string name="schedule_day">Hari</string>
+    <string name="schedule_time">Jam</string>
+    <string name="schedule_other_time">Lainnya</string>
+    <string name="schedule_done">Selesai</string>
+    <string name="schedule_off">Jadwal mati</string>
+    <string name="schedule_next">Snapshot berikutnya %1$s</string>
+    <string name="battery_warn">Jadwal bisa telat karena penghemat baterai.</string>
+    <string name="battery_fix">Atur</string>
+
+    <string name="notif_channel_changes">Perubahan</string>
+    <plurals name="notif_unfollow">
+        <item quantity="other">%1$d akun berhenti follow kamu</item>
+    </plurals>
+    <string name="notif_unfollow_body">Snapshot \@%1$s selesai. Tap buat lihat siapa.</string>
+    <string name="notif_rate_limit">Instagram lagi membatasi. Coba lagi sekitar jam %1$s.</string>
+    <string name="notif_sched_failed_title">Snapshot terjadwal gagal</string>
+    <string name="notif_sched_offline">Snapshot terjadwal gagal: nggak ada internet.</string>
+    <string name="notif_sched_start_failed">Snapshot terjadwal nggak bisa mulai. Buka imud lalu coba lagi.</string>
+</resources>
