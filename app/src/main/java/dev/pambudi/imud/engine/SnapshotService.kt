@@ -255,7 +255,7 @@ class SnapshotService : Service() {
     )
 
     private fun transportFor(cfg: FetchConfig): Transport =
-        if (cfg.engine == "native") NativeTransport(applicationContext)
+        if (cfg.engine == "native" || cfg.engine == "app") NativeTransport(applicationContext, asApp = cfg.engine == "app")
         else WebViewTransport(applicationContext) { AppLog.w(tag, it) }
 
     private suspend fun runLoop() {

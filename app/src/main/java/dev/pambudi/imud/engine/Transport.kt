@@ -27,6 +27,9 @@ import java.util.concurrent.atomic.AtomicLong
 
 const val IG_APP_ID = "936619743392459"
 const val IG_ASBD_ID = "129477"
+/** App id of the Instagram Android app, sent by the experimental "app" engine. */
+const val IG_ANDROID_APP_ID = "567067343352427"
+const val IG_API_HOST = "https://i.instagram.com"
 
 data class HttpResult(val status: Int, val url: String, val text: String)
 
@@ -43,28 +46,55 @@ interface Transport {
     fun close() {}
 }
 
-/** The app's own HTTP client. Reads the session cookies from the WebView's CookieManager and writes new ones back. */
-class NativeTransport(context: Context) : Transport {
-    override val name = "native"
+/**
+ * The app's own HTTP client. Reads the session cookies from the WebView's CookieManager and writes new ones back.
+ * With [asApp] (the experimental "app" engine) every /api/v1/ call goes to i.instagram.com dressed as the
+ * Instagram Android app, which pages lists up to about 200 accounts at a time; page loads stay on www.
+ */
+class NativeTransport(context: Context, private val asApp: Boolean = false) : Transport {
+    override val name = if (asApp) "app" else "native"
     private val userAgent: String = runCatching { WebSettings.getDefaultUserAgent(context) }.getOrDefault("Mozilla/5.0 (Linux; Android)")
     private val language = Locale.getDefault().toLanguageTag()
+    private val rankToken = java.util.UUID.randomUUID().toString()
+    private val appAgent: String = run {
+        val dm = context.resources.displayMetrics
+        val loc = Locale.getDefault().toString().ifBlank { "en_US" }
+        "Instagram 361.0.0.46.88 Android (${android.os.Build.VERSION.SDK_INT}/${android.os.Build.VERSION.RELEASE}; " +
+            "${dm.densityDpi}dpi; ${dm.widthPixels}x${dm.heightPixels}; ${android.os.Build.MANUFACTURER}; " +
+            "${android.os.Build.MODEL}; ${android.os.Build.DEVICE}; ${android.os.Build.HARDWARE}; $loc; 674675155)"
+    }
 
     override suspend fun get(path: String, timeoutMs: Long): HttpResult = withContext(Dispatchers.IO) {
         runInterruptible {
             val cookies = CookieManager.getInstance()
             var conn: HttpURLConnection? = null
             try {
-                conn = (URL(Session.HOME_URL.trimEnd('/') + path).openConnection() as HttpURLConnection).apply {
+                val app = asApp && path.startsWith("/api/v1/")
+                val url = if (app) {
+                    val withRank = if (path.contains("/friendships/") && !path.contains("rank_token=")) {
+                        path + (if (path.contains('?')) "&" else "?") + "rank_token=$rankToken"
+                    } else path
+                    IG_API_HOST + withRank
+                } else Session.HOME_URL.trimEnd('/') + path
+                conn = (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = timeoutMs.toInt()
                     readTimeout = timeoutMs.toInt()
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", userAgent)
                     setRequestProperty("Accept", "*/*")
                     setRequestProperty("Accept-Language", language)
-                    setRequestProperty("Referer", Session.HOME_URL)
-                    setRequestProperty("X-IG-App-ID", IG_APP_ID)
-                    setRequestProperty("X-ASBD-ID", IG_ASBD_ID)
-                    setRequestProperty("X-Requested-With", "XMLHttpRequest")
+                    if (app) {
+                        setRequestProperty("User-Agent", appAgent)
+                        // web_profile_info only answers the web app id, also on i.instagram.com.
+                        setRequestProperty("X-IG-App-ID", if (path.contains("web_profile_info")) IG_APP_ID else IG_ANDROID_APP_ID)
+                        setRequestProperty("X-IG-Connection-Type", "WIFI")
+                        setRequestProperty("X-IG-Capabilities", "3brTvx0=")
+                    } else {
+                        setRequestProperty("User-Agent", userAgent)
+                        setRequestProperty("Referer", Session.HOME_URL)
+                        setRequestProperty("X-IG-App-ID", IG_APP_ID)
+                        setRequestProperty("X-ASBD-ID", IG_ASBD_ID)
+                        setRequestProperty("X-Requested-With", "XMLHttpRequest")
+                    }
                     cookies.getCookie(Session.HOME_URL)?.let { all ->
                         setRequestProperty("Cookie", all)
                         Regex("(?:^|;\\s*)csrftoken=([^;]+)").find(all)?.groupValues?.get(1)?.let { setRequestProperty("X-CSRFToken", it) }

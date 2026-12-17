@@ -31,7 +31,13 @@ import dev.pambudi.imud.data.Settings
 
 /** One line for the Settings row: what the fetch is set to right now. */
 fun fetchSummary(context: Context, s: Settings): String {
-    val engine = context.getString(if (s.fetchEngine == "native") R.string.fs_engine_native else R.string.fs_engine_webview)
+    val engine = context.getString(
+        when (s.fetchEngine) {
+            "native" -> R.string.fs_engine_native
+            "app" -> R.string.fs_engine_app
+            else -> R.string.fs_engine_webview
+        },
+    )
     val speed = context.getString(
         when (s.fetchSpeed) {
             "slow" -> R.string.fs_speed_slow
@@ -94,11 +100,25 @@ fun FetchSettingsSheet(onDismiss: () -> Unit) {
                 stringResource(R.string.fs_g_method_hint),
                 listOf<@Composable () -> Unit>(
                     {
+                        Column {
                         SegRow(
                             stringResource(R.string.fs_engine),
-                            listOf("webview" to stringResource(R.string.fs_engine_webview), "native" to stringResource(R.string.fs_engine_native)),
+                            listOf(
+                                "webview" to stringResource(R.string.fs_engine_webview),
+                                "native" to stringResource(R.string.fs_engine_native),
+                                "app" to stringResource(R.string.fs_engine_app),
+                            ),
                             s.fetchEngine,
                         ) { v -> set { it.copy(fetchEngine = v) } }
+                        if (s.fetchEngine == "app") {
+                            Text(
+                                stringResource(R.string.fs_engine_app_warn),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                            )
+                        }
+                        }
                     },
                     {
                         SegRow(

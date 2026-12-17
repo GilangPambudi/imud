@@ -129,7 +129,7 @@ fun FetchTestScreen(onClose: () -> Unit) {
         add('I', "start @$username, ${cfg.describe()}")
         val started = System.currentTimeMillis()
         job = scope.launch {
-            val transport = if (cfg.engine == "native") NativeTransport(context.applicationContext)
+            val transport = if (cfg.engine == "native" || cfg.engine == "app") NativeTransport(context.applicationContext, asApp = cfg.engine == "app")
             else WebViewTransport(context.applicationContext) { add('W', it) }
             val listener = object : EngineListener {
                 override fun onProfile(profile: IgProfile) {

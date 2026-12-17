@@ -103,6 +103,15 @@ fun AppRoot(onLoggedIn: () -> Unit, openRequest: String? = null, onOpenHandled: 
             onClose = { screen = "tabs" },
         )
         screen == "fetch" -> FetchTestScreen(onClose = { screen = "tabs" })
+        screen == "scroll" -> ScrollScreen(
+            onBack = { screen = "tabs" },
+            onOpenLog = {
+                logFilter = "scroll"
+                logBack = "scroll"
+                screen = "log"
+            },
+            onOpenResult = openResult,
+        )
         screen == "result" -> ResultScreen(
             resultId,
             onBack = { screen = "tabs" },
@@ -141,6 +150,7 @@ fun AppRoot(onLoggedIn: () -> Unit, openRequest: String? = null, onOpenHandled: 
                             loggedIn = false
                         },
                         onFetchTest = { screen = "fetch" },
+                        onScroll = { screen = "scroll" },
                         onOpenLog = {
                             logFilter = null
                             logBack = "tabs"

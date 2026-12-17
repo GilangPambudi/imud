@@ -93,6 +93,7 @@ fun SettingsScreen(
     onLogin: () -> Unit,
     onLogout: () -> Unit,
     onFetchTest: () -> Unit,
+    onScroll: () -> Unit,
     onOpenLog: () -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -182,6 +183,7 @@ fun SettingsScreen(
                             onClick = { sheet = "fetch" },
                         )
                     }
+                    add { LinkRow(stringResource(R.string.sc_title), stringResource(R.string.sc_row_sub), onClick = onScroll) }
                     add { LinkRow(stringResource(R.string.log_title), stringResource(R.string.log_sub), onClick = onOpenLog) }
                     add { LinkRow(stringResource(R.string.fetch_test), stringResource(R.string.fetch_test_sub), onClick = onFetchTest) }
                 },

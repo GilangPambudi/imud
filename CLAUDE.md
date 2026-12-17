@@ -7,7 +7,7 @@
 
 ## Layout
 
-- `app/src/main/java/dev/pambudi/imud/engine/`: the snapshot engine. `IgEngine.kt` (fetch logic, retries, cursors), `Transport.kt` (WebView and native requests), `SnapshotService.kt` (foreground service, watchdog, recovery), `FetchConfig.kt` (settings to knobs).
+- `app/src/main/java/dev/pambudi/imud/engine/`: the snapshot engine. `IgEngine.kt` (fetch logic, retries, cursors), `Transport.kt` (WebView and native requests), `SnapshotService.kt` (foreground service, watchdog, recovery), `FetchConfig.kt` (settings to knobs). Scroll mode: `WebScroller.kt` (method A, web), `AppScrollService.kt` (method B, Accessibility on the IG app), `ScrollCapture.kt` (state and saving); the App API engine is `NativeTransport(asApp = true)` (method C).
 - `data/`: SQLite (`Db.kt`), settings (`Prefs.kt`), lists and accounts.
 - `log/AppLog.kt`: on-phone log shown in Settings, Activity log.
 - `ui/`: Compose screens. Strings live in `res/values` (English) and `res/values-in` (Indonesian); add both.

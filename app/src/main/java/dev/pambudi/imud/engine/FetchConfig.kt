@@ -4,7 +4,10 @@ import dev.pambudi.imud.data.Settings
 
 /** Every knob of a snapshot run, read once from Settings when the run starts. */
 data class FetchConfig(
-    /** "webview": requests run inside a hidden Instagram WebView (tested). "native": the app's own HTTP client with the WebView's cookies. */
+    /**
+     * "webview": requests run inside a hidden Instagram WebView (tested). "native": the app's own HTTP client with
+     * the WebView's cookies. "app" (experiment): the Instagram Android app's API on i.instagram.com, big pages.
+     */
     val engine: String = "webview",
     /** "auto": JSON profile API, then the profile page as fallback. "api" or "html": only that one. */
     val profileSource: String = "auto",
@@ -37,6 +40,9 @@ data class FetchConfig(
     val verboseLog: Boolean = true,
 ) {
     companion object {
+        /** The Instagram app asks for big pages; the server answers up to about 200 accounts each. */
+        const val APP_PAGE_SIZE = 200
+
         fun from(s: Settings): FetchConfig {
             val (min, max) = when (s.fetchSpeed) {
                 "slow" -> 4_000L to 7_000L
@@ -50,9 +56,10 @@ data class FetchConfig(
                 else -> 40 to 2
             }
             return FetchConfig(
-                engine = if (s.fetchEngine == "native") "native" else "webview",
-                profileSource = s.profileSource.takeIf { it in listOf("auto", "api", "html") } ?: "auto",
-                pageSize = s.pageSize.coerceIn(12, 100),
+                engine = s.fetchEngine.takeIf { it in listOf("native", "app") } ?: "webview",
+                // The app API has no profile page; its JSON profile endpoint is the one that works there.
+                profileSource = if (s.fetchEngine == "app") "api" else s.profileSource.takeIf { it in listOf("auto", "api", "html") } ?: "auto",
+                pageSize = if (s.fetchEngine == "app") APP_PAGE_SIZE else s.pageSize.coerceIn(12, 100),
                 pauseMinMs = min,
                 pauseMaxMs = max,
                 requestTimeoutMs = timeout,

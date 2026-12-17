@@ -174,7 +174,14 @@ private fun HistoryRow(s: Snapshot, shape: RoundedCornerShape, onOpen: () -> Uni
             Row(Modifier.heightIn(min = 64.dp).padding(start = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(fmtDate(s.createdAt), style = MaterialTheme.typography.titleSmall)
-                    val source = stringResource(if (s.source == "scheduled") R.string.source_scheduled else R.string.source_manual)
+                    val source = stringResource(
+                        when (s.source) {
+                            "scheduled" -> R.string.source_scheduled
+                            "scroll_web" -> R.string.source_scroll_web
+                            "scroll_app" -> R.string.source_scroll_app
+                            else -> R.string.source_manual
+                        },
+                    )
                     Text(
                         "${fmt(s.followersCount)} / ${fmt(s.followingCount)} · $source" + if (s.archived) " · ${stringResource(R.string.archived_tag)}" else "",
                         style = MaterialTheme.typography.bodySmall,

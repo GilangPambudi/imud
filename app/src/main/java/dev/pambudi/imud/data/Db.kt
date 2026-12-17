@@ -218,6 +218,23 @@ object Db {
 
     const val CURSOR_DONE = "__done__"
 
+    /** Prefix of the made-up id of an account known only by its username (read off the Instagram app's screen). */
+    const val USERNAME_ID_PREFIX = "u:"
+
+    /** Every account any snapshot has seen with a real Instagram id, by username (newest snapshot wins). */
+    fun knownByUsername(): Map<String, IgUser> =
+        db.rawQuery(
+            "SELECT ig_user_id, username, full_name, pic, verified FROM snapshot_users WHERE ig_user_id NOT LIKE 'u:%' ORDER BY snapshot_id",
+            null,
+        ).use { c ->
+            val out = HashMap<String, IgUser>()
+            while (c.moveToNext()) {
+                val u = IgUser(id = c.getString(0), username = c.getString(1), fullName = c.getString(2), pic = c.getString(3), verified = c.getInt(4) == 1)
+                out[u.username.lowercase()] = u
+            }
+            out
+        }
+
     fun failStaleRunning(message: String) {
         db.update(
             "snapshots",

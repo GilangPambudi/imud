@@ -27,6 +27,7 @@ Download the APK from the [latest release](https://github.com/GilangPambudi/imud
 
 - **One-tap snapshot** of your own account that keeps running with the screen off, with progress in a notification and a live feed of the accounts found.
 - **Survives a bad connection**: every request has a timeout and is retried with backoff, the run pauses while the phone is offline and goes on when it is back, a stuck run is detected and recovered, and the position in each list is saved after every page, so Fill in continues where it stopped.
+- **Scroll mode (experiment)**: take a snapshot by scrolling the lists like a person, either instagram.com inside imud or the Instagram app itself through Accessibility.
 - **Fetch settings** for every knob (request engine, profile source, pace, page size, timeouts, retries, rests) and an **activity log** that shows what each snapshot did and why it failed.
 - **Three lists**: not following back, fans and mutuals, with search, A to Z sort, copy, and open in the Instagram app.
 - **Changes** since the last complete snapshot: who unfollowed you, new followers, and who you followed or unfollowed.
@@ -41,7 +42,7 @@ Download the APK from the [latest release](https://github.com/GilangPambudi/imud
 
 You sign in to Instagram inside the app. imud then reads your followers and following lists through that session, on your phone's own connection, saves them as a snapshot on the phone, and compares them: who doesn't follow you back, who you don't follow back, and mutuals. It only reads; it never follows, unfollows or posts.
 
-Under the hood, a foreground service runs `IgEngine` (`engine/IgEngine.kt`): it reads the profile, pages through `friendships/<id>/followers` and `following`, and fills a list that ends short of 98% with a search by username prefix. Requests go through a `Transport` (`engine/Transport.kt`): a hidden Instagram WebView (default) or the app's own HTTP client with the same cookies. Logs are written to the phone (`log/AppLog.kt`) and shown in Settings, Activity log.
+Under the hood, a foreground service runs `IgEngine` (`engine/IgEngine.kt`): it reads the profile, pages through `friendships/<id>/followers` and `following`, and fills a list that ends short of 98% with a search by username prefix. Requests go through a `Transport` (`engine/Transport.kt`): a hidden Instagram WebView (default), the app's own HTTP client with the same cookies, or (experiment) the Instagram Android app's API on i.instagram.com. Scroll mode does not call the API itself: `engine/WebScroller.kt` scrolls instagram.com in a visible WebView and copies the answers the site loads, and `engine/AppScrollService.kt` (an Accessibility service) scrolls the Instagram app and reads the usernames on screen; both save through `engine/ScrollCapture.kt`. Logs are written to the phone (`log/AppLog.kt`) and shown in Settings, Activity log.
 
 ## Build
 

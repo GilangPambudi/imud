@@ -548,6 +548,15 @@ class IgEngine(
         return ids.size
     }
 
+    /** Only the profile, with the same retries as a run. Scroll modes use it for the target's id and counts. */
+    suspend fun lookup(username: String): IgProfile {
+        touch()
+        phase = "profile"
+        val p = profile(username)
+        logger.log('I', "profile @${p.username} id=${p.userId} followers=${p.followers} following=${p.following} private=${p.isPrivate}")
+        return p
+    }
+
     // ---------- run ----------
 
     suspend fun run(input: RunInput): RunResult {
