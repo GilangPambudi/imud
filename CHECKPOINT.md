@@ -2,6 +2,19 @@
 
 Newest first. The full plan lives in the project doc "imud mobile: dokumen proyek".
 
+## 2026-12-17 · Resilient fetch engine, main swap, v1.0.0
+
+- **Problem from Master:** snapshots got stuck (often at the start) and failed on any short drop in the connection.
+- **Causes found:** fetch() had no timeout, so a dropped connection could hang forever; nothing watched a run after the page loaded; a WebView renderer killed in the background was not handled; any network error failed the run at once (no retry); 5xx and a web page instead of JSON counted as signed out; Fill in skipped paging and only did prefix search; `cursor_followers` and `cursor_following` were never written.
+- **Built:** the fetch logic moved from `assets/ig_fetch.js` (deleted) to Kotlin, `engine/IgEngine.kt`: 30 s timeout per request, retries with backoff (5 s doubling to 60 s, ±20%), pause while offline (NetworkCallback) for up to 15 min, 429 rests with adaptive pace, cursor saved after every page and used by recovery and Fill in, a rejected cursor reads from the top. `engine/Transport.kt`: WebView engine (default, fetch with AbortController plus a Kotlin timeout, renderer death rebuilds the WebView) and a native engine (HttpURLConnection with the WebView cookies, experimental). `SnapshotService` runs it in coroutines with a watchdog (no sign of life for 3 min = stuck) and up to 3 automatic recoveries from the saved cursor. Profile from `web_profile_info` with the profile page as fallback. An account that follows nobody now counts as complete.
+- **Settings and log:** Settings, Data fetching: Fetch settings (engine, profile source, gap search, pace, page size 12/25/50, adaptive pace, rest and rests, timeout, retries, offline wait, auto recover, verbose log, reset) and Activity log (`log/AppLog.kt`, rotating 2 × 512 KB file; copy, share, clear, filter to one snapshot from Result, menu, View log). Uncaught crashes are logged. The Fetch test screen now runs the same engine with the current settings.
+- **Tests:** `app/src/test/.../IgEngineTest.kt`, 15 JVM tests on a fake Instagram (paging, retries, 5xx, retry limit, 429 rest and limit, cursor resume, rejected cursor, login page, HTML instead of JSON, profile fallback, offline wait and limit, gap search, helpers). CI runs `testDebugUnitTest` before the build (AGP 9 has no release unit test task).
+- **CI:** run 49944625020 green on the `mobile` branch.
+- **Branches:** the web app (old `main`, 13fff9f) is on `legacy-web`; `main` now holds the Android app; `mobile` is deleted. `CLAUDE.md` says so for other agents. Push to `main` only builds `main` now.
+- **Release:** v1.0.0 dispatched on `main`.
+- **Not tested on a real phone or real Instagram:** the native engine, the `web_profile_info` profile source and the X-ASBD-ID header. If the native engine or the API profile fail, the log will say so; switch back to WebView or Page in Fetch settings.
+- **Test on the phone:** start a snapshot, switch WiFi off for a minute mid-run (Home shows "Waiting for the internet"), switch it back on: the run goes on. Then Settings, Activity log shows every request and the retry lines.
+
 ## 2026-12-16 · Before the v1.0.0 release (handoff)
 
 - **First real run:** followers 683 / 684 with Master's own session on the phone, well past the ~500 cap of the web version. Following stayed at 0 / 675 because the gap search kept hunting for 1 missing follower (fixed in 579ff60).
