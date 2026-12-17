@@ -198,6 +198,26 @@ object Db {
             arrayOf(snapshotId.toString()),
         ).use { c -> if (c.moveToFirst()) intArrayOf(c.getInt(0), c.getInt(1), c.getInt(2)) else IntArray(3) }
 
+    /** Pagination cursor per list: null = not started, [CURSOR_DONE] = all pages read, else Instagram's next_max_id. */
+    fun cursors(id: Long): Pair<String?, String?> =
+        db.rawQuery("SELECT cursor_followers, cursor_following FROM snapshots WHERE id = ?", arrayOf(id.toString())).use { c ->
+            if (c.moveToFirst()) c.getString(0) to c.getString(1) else null to null
+        }
+
+    fun saveCursor(id: Long, kind: String, cursor: String?) {
+        val column = if (kind == "followers") "cursor_followers" else "cursor_following"
+        db.update(
+            "snapshots",
+            ContentValues().apply {
+                if (cursor == null) putNull(column) else put(column, cursor)
+                put("updated_at", System.currentTimeMillis())
+            },
+            "id = ?", arrayOf(id.toString()),
+        )
+    }
+
+    const val CURSOR_DONE = "__done__"
+
     fun failStaleRunning(message: String) {
         db.update(
             "snapshots",

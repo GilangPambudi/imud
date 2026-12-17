@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, mobile]
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -49,6 +49,17 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "IMUD_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           fi
+
+      - name: Unit tests
+        run: ./gradlew --no-configuration-cache testReleaseUnitTest --stacktrace
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
 
       - name: Build release APK
         env:

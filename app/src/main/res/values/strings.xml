@@ -43,7 +43,7 @@
     <string name="phase_followers">Fetching followers</string>
     <string name="phase_following">Fetching following</string>
     <string name="phase_search">Filling the gaps</string>
-    <string name="resting">Resting %1$ds (%2$d/3)</string>
+    <string name="resting">Resting %1$ds (%2$d/%3$d)</string>
     <string name="progress_followers">Followers %1$s / %2$s</string>
     <string name="progress_following">Following %1$s / %2$s</string>
     <string name="notif_preparing">Preparing snapshot</string>
@@ -70,4 +70,8 @@
     <string name="err_timeout">The snapshot was stopped by the system.</string>
     <string name="err_username_unknown">imud doesn\'t know your username yet. Check your own account once with Other account, then New snapshot works.</string>
     <string name="err_stale">The snapshot stopped because the app was closed.</string>
+    <string name="phase_retry">Connection hiccup, retrying in %1$ds (%2$d/%3$d)</string>
+    <string name="phase_offline">Waiting for the internet, up to %1$d min</string>
+    <string name="phase_recover">Recovering, continuing in %1$ds (%2$d/%3$d)</string>
+    <string name="err_unknown">Something went wrong: %1$s</string>
 </resources>

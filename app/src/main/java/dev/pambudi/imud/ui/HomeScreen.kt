@@ -58,6 +58,7 @@ import dev.pambudi.imud.data.Status
 import dev.pambudi.imud.engine.FoundUser
 import dev.pambudi.imud.engine.LiveSnapshot
 import dev.pambudi.imud.engine.SnapshotService
+import dev.pambudi.imud.engine.waitText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -207,11 +208,11 @@ fun HomeScreen(
 
 @Composable
 private fun ProgressCard(live: LiveSnapshot, onCancel: () -> Unit) {
-    val phaseText = when (live.phase) {
+    val context = LocalContext.current
+    val phaseText = waitText(context, live) ?: when (live.phase) {
         "followers" -> stringResource(R.string.phase_followers)
         "following" -> stringResource(R.string.phase_following)
         "search" -> stringResource(R.string.phase_search)
-        "rest" -> stringResource(R.string.resting, (live.restLeftMs / 1000).toInt(), live.rests)
         else -> stringResource(R.string.notif_preparing)
     }
     Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {

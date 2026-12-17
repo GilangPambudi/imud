@@ -1,6 +1,5 @@
 package dev.pambudi.imud.engine
 
-import android.annotation.SuppressLint
 import android.app.Service
 import android.content.ContentValues
 import android.content.Context
@@ -12,10 +11,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
-import android.webkit.JavascriptInterface
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import dev.pambudi.imud.R
@@ -24,29 +19,57 @@ import dev.pambudi.imud.data.IgUser
 import dev.pambudi.imud.data.Lists
 import dev.pambudi.imud.data.Prefs
 import dev.pambudi.imud.data.Status
+import dev.pambudi.imud.log.AppLog
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import kotlin.math.ceil
 
 data class LiveSnapshot(
     val snapshotId: Long = 0,
+    /** profile, followers, following, search, rest, retry, offline, recover */
     val phase: String = "",
     val followers: Int = 0,
     val followersTotal: Int = 0,
     val following: Int = 0,
     val followingTotal: Int = 0,
-    val restLeftMs: Long = 0,
+    val waitLeftMs: Long = 0,
     val rests: Int = 0,
+    val maxRests: Int = 0,
+    val attempt: Int = 0,
+    val maxAttempts: Int = 0,
+    val recoveries: Int = 0,
+    val maxRecoveries: Int = 0,
     val recent: List<FoundUser> = emptyList(),
 )
 
 data class FoundUser(val user: IgUser, val kind: String)
 
 private const val RECENT_LIMIT = 60
+
+/** Text for the phases that wait (rest, retry, offline, recover); null for the others. */
+fun waitText(context: Context, live: LiveSnapshot): String? {
+    val secs = ceil(live.waitLeftMs / 1000.0).toInt()
+    return when (live.phase) {
+        "rest" -> context.getString(R.string.resting, secs, live.rests, live.maxRests)
+        "retry" -> context.getString(R.string.phase_retry, secs, live.attempt, live.maxAttempts)
+        "offline" -> context.getString(R.string.phase_offline, ceil(live.waitLeftMs / 60_000.0).toInt())
+        "recover" -> context.getString(R.string.phase_recover, secs, live.recoveries, live.maxRecoveries)
+        else -> null
+    }
+}
 
 class SnapshotService : Service() {
 
@@ -55,7 +78,6 @@ class SnapshotService : Service() {
         private const val EXTRA_USERNAME = "username"
         private const val EXTRA_SOURCE = "source"
         private const val EXTRA_RESUME = "resume"
-        private const val LOAD_TIMEOUT_MS = 60_000L
         private const val CANCEL_GRACE_MS = 5_000L
 
         private val _live = MutableStateFlow<LiveSnapshot?>(null)
@@ -81,29 +103,38 @@ class SnapshotService : Service() {
     }
 
     private val main = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val io = Executors.newSingleThreadExecutor()
-    private var webView: WebView? = null
+    private lateinit var network: NetworkMonitor
+    private var runJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
-    private var snapshotId = 0L
+
+    @Volatile private var snapshotId = 0L
     private var ownerId = ""
     private var targetUsername: String? = null
-    private var resumeIds: Pair<List<String>, List<String>>? = null
-    private var jobId = ""
-    private var injected = false
-    private var finished = false
-    private var lastNotify = 0L
-    private val positions = mutableMapOf("followers" to 0, "following" to 0)
+    private var tag = "snap"
+    @Volatile private var finished = false
+    @Volatile private var cancelRequested = false
+    @Volatile private var lastNotify = 0L
 
-    private val loadTimeout = Runnable { finish(Status.FAILED, "network", getString(R.string.err_load)) }
+    // What this run has so far, so a recovery continues where it stopped.
+    private val followerIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val followingIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    @Volatile private var cursorFollowers: String? = null
+    @Volatile private var cursorFollowing: String? = null
+    private val positions = ConcurrentHashMap(mapOf("followers" to 0, "following" to 0))
+
     private val forceCancel = Runnable { finish(Status.CANCELLED, null, null) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
+        AppLog.init(this)
         Db.init(this)
         Prefs.init(this)
         Notifier.createChannels(this)
+        network = NetworkMonitor(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -112,7 +143,9 @@ class SnapshotService : Service() {
             if (snapshotId == 0L) {
                 stopSelfNow()
             } else if (!finished) {
-                webView?.evaluateJavascript("window.imudCancel(${JSONObject.quote(jobId)})", null)
+                AppLog.i(tag, "cancel requested")
+                cancelRequested = true
+                runJob?.cancel()
                 main.postDelayed(forceCancel, CANCEL_GRACE_MS)
             }
             return START_NOT_STICKY
@@ -121,19 +154,25 @@ class SnapshotService : Service() {
 
         val owner = Session.userId()
         if (owner == null) {
+            AppLog.w("snap", "start refused: no Instagram session")
             Notifier.failed(this, "session", getString(R.string.err_session))
             stopSelfNow()
             return START_NOT_STICKY
         }
         ownerId = owner
         targetUsername = intent?.getStringExtra(EXTRA_USERNAME)?.takeIf { it.isNotBlank() }
-        val resume = intent?.getLongExtra(EXTRA_RESUME, 0L)?.let { Db.snapshot(it) }
+        val source = intent?.getStringExtra(EXTRA_SOURCE) ?: "manual"
+        val resume = intent?.getLongExtra(EXTRA_RESUME, 0L)?.takeIf { it > 0 }?.let { Db.snapshot(it) }
         if (resume != null) {
             snapshotId = resume.id
             if (resume.targetIgId != owner) targetUsername = resume.targetUsername
             Lists.reopen(resume.id)
             val (followers, following) = Lists.resumeIds(resume.id)
-            resumeIds = followers to following
+            followerIds += followers
+            followingIds += following
+            val (cf, cg) = Db.cursors(resume.id)
+            cursorFollowers = cf
+            cursorFollowing = cg
             positions["followers"] = followers.size
             positions["following"] = following.size
             _live.value = LiveSnapshot(
@@ -147,128 +186,223 @@ class SnapshotService : Service() {
                 ownerIgId = owner,
                 targetIgId = if (own) owner else "",
                 targetUsername = targetUsername ?: Prefs.username(owner).orEmpty(),
-                source = intent?.getStringExtra(EXTRA_SOURCE) ?: "manual",
+                source = source,
             )
             _live.value = LiveSnapshot(snapshotId = snapshotId, phase = "profile")
         }
-        jobId = "snap-$snapshotId"
+        tag = "snap#$snapshotId"
+        AppLog.i(
+            tag,
+            "start source=$source target=${targetUsername ?: "own account"} " +
+                if (resume != null) "resume with ${followerIds.size} followers, ${followingIds.size} following, cursors=${cursorFollowers}/${cursorFollowing}" else "new",
+        )
         acquireWakeLock()
-        main.post { createWebView() }
+        network.start()
+        runJob = scope.launch { runLoop() }
         return START_NOT_STICKY
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
+        AppLog.w(tag, "Android foreground time limit reached")
         finish(Status.FAILED, "timeout", getString(R.string.err_timeout))
     }
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
-        destroyWebView()
+        if (!finished && snapshotId != 0L) {
+            AppLog.w(tag, "service destroyed while running")
+            finish(Status.FAILED, "timeout", getString(R.string.err_timeout))
+        }
+        scope.cancel()
+        network.stop()
         releaseWakeLock()
-        if (!finished && snapshotId != 0L) finish(Status.FAILED, "timeout", getString(R.string.err_timeout))
         io.shutdown()
         super.onDestroy()
     }
 
-    private fun goForeground(text: String) {
-        runCatching {
-            ServiceCompat.startForeground(
-                this, Notifier.ID_PROGRESS, Notifier.progress(this, text),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+    // ---------- the run ----------
+
+    private fun log(level: Char, message: String) = when (level) {
+        'E' -> AppLog.e(tag, message)
+        'W' -> AppLog.w(tag, message)
+        else -> AppLog.i(tag, message)
+    }
+
+    private fun input() = RunInput(
+        userId = ownerId,
+        username = targetUsername ?: Prefs.username(ownerId),
+        followers = followerIds.toSet(),
+        following = followingIds.toSet(),
+        cursorFollowers = cursorFollowers,
+        cursorFollowing = cursorFollowing,
+    )
+
+    private fun transportFor(cfg: FetchConfig): Transport =
+        if (cfg.engine == "native") NativeTransport(applicationContext)
+        else WebViewTransport(applicationContext) { AppLog.w(tag, it) }
+
+    private suspend fun runLoop() {
+        val cfg = FetchConfig.from(Prefs.settings.value)
+        var recoveries = 0
+        while (true) {
+            val transport = transportFor(cfg)
+            val engine = IgEngine(cfg, transport, network.online, listener, EngineLog(::log))
+            try {
+                val result = coroutineScope {
+                    val dog = launch { watchdog(engine, cfg) }
+                    try {
+                        engine.run(input())
+                    } finally {
+                        dog.cancel()
+                    }
+                }
+                done(result)
+                return
+            } catch (e: CancellationException) {
+                if (cancelRequested) finish(Status.CANCELLED, null, null)
+                throw e
+            } catch (e: Throwable) {
+                val err = e as? IgError ?: IgError("unknown", "${e.javaClass.simpleName}: ${e.message}")
+                if (err.code == "cancelled") {
+                    finish(Status.CANCELLED, null, null)
+                    return
+                }
+                if (e is IgError) log('E', "stopped: ${err.code}: ${err.message}") else AppLog.e(tag, "unexpected error", e)
+                if (cfg.autoRecover && err.code in IgEngine.RECOVERABLE && recoveries < cfg.maxRecoveries && !cancelRequested) {
+                    recoveries++
+                    val waitMs = 15_000L * recoveries
+                    log('W', "recovery $recoveries/${cfg.maxRecoveries} in ${waitMs / 1000}s, continuing from the saved cursor")
+                    countdown(waitMs, recoveries, cfg.maxRecoveries)
+                    continue
+                }
+                val (code, message) = errorFor(err.code, err.message.orEmpty())
+                finish(Status.FAILED, code, message)
+                return
+            } finally {
+                transport.close()
+            }
+        }
+    }
+
+    private suspend fun watchdog(engine: IgEngine, cfg: FetchConfig) {
+        while (true) {
+            delay(10_000)
+            val idle = System.currentTimeMillis() - engine.lastActivity.get()
+            if (idle > cfg.stallMs) {
+                log('W', "no sign of life for ${idle / 1000}s, treating the run as stuck")
+                throw IgError("stall", "No progress for ${idle / 1000}s")
+            }
+        }
+    }
+
+    private suspend fun countdown(ms: Long, recoveries: Int, max: Int) {
+        val end = System.currentTimeMillis() + ms
+        while (true) {
+            val left = end - System.currentTimeMillis()
+            if (left <= 0) break
+            _live.value?.let {
+                publish(it.copy(phase = "recover", waitLeftMs = left, recoveries = recoveries, maxRecoveries = max), force = it.phase != "recover")
+            }
+            delay(minOf(1_000L, left))
+        }
+    }
+
+    private val listener = object : EngineListener {
+        override fun onProfile(profile: IgProfile) {
+            if (profile.userId == ownerId && profile.username.isNotBlank()) Prefs.setUsername(ownerId, profile.username)
+            bg {
+                Db.update(
+                    snapshotId,
+                    ContentValues().apply {
+                        put("target_ig_id", profile.userId)
+                        put("target_username", profile.username)
+                        put("target_full_name", profile.fullName)
+                        put("target_pic", profile.picUrl)
+                        put("target_verified", profile.isVerified)
+                        put("followers_count", profile.followers)
+                        put("following_count", profile.following)
+                    },
+                )
+            }
+            _live.value?.let { publish(it.copy(followersTotal = profile.followers, followingTotal = profile.following), force = true) }
+        }
+
+        override fun onPage(kind: String, users: List<IgUser>) {
+            val target = if (kind == "followers") followerIds else followingIds
+            val fresh = users.filter { target.add(it.id) }
+            if (fresh.isEmpty()) return
+            val start = positions.getValue(kind)
+            positions[kind] = start + fresh.size
+            val sid = snapshotId
+            bg { Db.addUsers(sid, kind, fresh, start) }
+            val cur = _live.value ?: return
+            val found = (fresh.reversed().map { FoundUser(it, kind) } + cur.recent).take(RECENT_LIMIT)
+            publish(
+                if (kind == "followers") cur.copy(followers = followerIds.size, recent = found)
+                else cur.copy(following = followingIds.size, recent = found),
+            )
+        }
+
+        override fun onCursor(kind: String, cursor: String) {
+            if (kind == "followers") cursorFollowers = cursor else cursorFollowing = cursor
+            val sid = snapshotId
+            // Same single-thread executor as addUsers: the cursor is saved only after the page it follows.
+            bg { Db.saveCursor(sid, kind, cursor) }
+        }
+
+        override fun onState(state: EngineState) {
+            val cur = _live.value ?: return
+            publish(
+                cur.copy(
+                    phase = state.phase,
+                    waitLeftMs = state.waitLeftMs,
+                    rests = state.rests,
+                    maxRests = state.maxRests,
+                    attempt = state.attempt,
+                    maxAttempts = state.maxAttempts,
+                ),
+                force = state.phase != cur.phase,
             )
         }
     }
 
-    private fun acquireWakeLock() {
-        wakeLock = getSystemService(PowerManager::class.java)
-            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "imud::snapshot")
-            ?.apply { acquire(60L * 60 * 1000) }
-    }
+    // ---------- finishing ----------
 
-    private fun releaseWakeLock() {
-        wakeLock?.takeIf { it.isHeld }?.release()
-        wakeLock = null
-    }
-
-    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-    private fun createWebView() {
-        val script = runCatching { assets.open("ig_fetch.js").bufferedReader().use { it.readText() } }.getOrElse {
-            finish(Status.FAILED, "unknown", it.message)
-            return
+    private fun done(r: RunResult) {
+        synchronized(this) {
+            if (finished) return
+            finished = true
         }
-        val wv = WebView(this)
-        webView = wv
-        wv.resumeTimers()
-        Session.configure(wv)
-        wv.addJavascriptInterface(Bridge(), "ImudBridge")
-        wv.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
-                request?.url?.scheme?.startsWith("http") != true
-
-            override fun onPageFinished(view: WebView?, url: String?) {
-                if (injected || finished || url == null) return
-                if (url.contains("/accounts/login") || url.contains("/challenge")) {
-                    finish(Status.FAILED, "session", getString(R.string.err_session))
-                    return
-                }
-                if (!url.startsWith(Session.HOME_URL)) return
-                injected = true
-                main.removeCallbacks(loadTimeout)
-                val job = JSONObject().put("jobId", jobId).put("userId", ownerId)
-                (targetUsername ?: Prefs.username(ownerId))?.let { job.put("username", it) }
-                resumeIds?.let { (followers, following) ->
-                    val resume = JSONObject()
-                    if (followers.isNotEmpty()) resume.put("followers", JSONArray(followers))
-                    if (following.isNotEmpty()) resume.put("following", JSONArray(following))
-                    job.put("resume", resume)
-                }
-                view?.evaluateJavascript(script) {
-                    view.evaluateJavascript("window.imudRun(${JSONObject.quote(job.toString())})", null)
-                }
-            }
+        main.removeCallbacksAndMessages(null)
+        val sid = snapshotId
+        AppLog.i(tag, "saved: followers ${r.followersFetched}/${r.followersTotal}, following ${r.followingFetched}/${r.followingTotal}, complete=${r.complete}")
+        bg {
+            Db.update(
+                sid,
+                ContentValues().apply {
+                    put("status", Status.DONE)
+                    put("complete", r.complete)
+                    put("fetched_followers", r.followersFetched)
+                    put("fetched_following", r.followingFetched)
+                    put("phase", "")
+                },
+            )
+            Notifier.afterSnapshot(applicationContext, sid)
         }
-        wv.onResume()
-        main.postDelayed(loadTimeout, LOAD_TIMEOUT_MS)
-        wv.loadUrl(Session.HOME_URL)
-    }
-
-    private fun destroyWebView() {
-        val wv = webView ?: return
-        webView = null
-        runCatching {
-            wv.stopLoading()
-            wv.loadUrl("about:blank")
-            wv.destroy()
-        }
-    }
-
-    private fun bg(block: () -> Unit) {
-        runCatching { io.execute(block) }
-    }
-
-    private fun fmt(n: Int) = NumberFormat.getIntegerInstance().format(n)
-
-    private fun publish(live: LiveSnapshot, force: Boolean = false) {
-        _live.value = live
-        val now = System.currentTimeMillis()
-        if (!force && now - lastNotify < 1000) return
-        lastNotify = now
-        val text = when (live.phase) {
-            "rest" -> getString(R.string.resting, (live.restLeftMs / 1000).toInt(), live.rests)
-            "following" -> getString(R.string.progress_following, fmt(live.following), fmt(live.followingTotal))
-            "followers", "search" -> getString(R.string.progress_followers, fmt(live.followers), fmt(live.followersTotal))
-            else -> getString(R.string.notif_preparing)
-        }
-        val (done, total) = if (live.phase == "following") live.following to live.followingTotal else live.followers to live.followersTotal
-        Notifier.updateProgress(this, text, done, total)
+        _live.value = null
+        stopSelfNow()
     }
 
     private fun finish(status: String, code: String?, message: String?) {
-        if (finished) return
-        finished = true
+        synchronized(this) {
+            if (finished) return
+            finished = true
+        }
         main.removeCallbacksAndMessages(null)
+        runJob?.cancel()
         val id = snapshotId
         val live = _live.value
+        AppLog.i(tag, "finished: $status ${code.orEmpty()} ${message.orEmpty()}".trim())
         bg {
             Db.update(
                 id,
@@ -289,124 +423,66 @@ class SnapshotService : Service() {
         stopSelfNow()
     }
 
-    private fun stopSelfNow() {
-        destroyWebView()
-        releaseWakeLock()
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        stopSelf()
-    }
-
     private fun errorFor(code: String, message: String): Pair<String, String> = when (code) {
         "not_logged_in", "checkpoint" -> "session" to getString(R.string.err_session)
         "rate_limited" -> "rate_limit" to getString(R.string.err_rate_limit)
         "not_found" -> "not_found" to getString(R.string.err_not_found)
         "private" -> "private" to getString(R.string.err_private)
-        "network" -> "network" to getString(R.string.err_network)
+        "network", "stall" -> "network" to getString(R.string.err_network)
         "username_unknown" -> "not_found" to getString(R.string.err_username_unknown)
-        else -> "unknown" to message
+        else -> "unknown" to getString(R.string.err_unknown, message)
     }
 
-    private inner class Bridge {
-        @JavascriptInterface
-        fun wait(token: String, ms: Int) {
-            main.postDelayed({ webView?.evaluateJavascript("window.imudWake(${JSONObject.quote(token)})", null) }, ms.toLong().coerceAtLeast(0))
-        }
+    // ---------- plumbing ----------
 
-        @JavascriptInterface
-        fun onProfile(id: String, json: String) {
-            val p = JSONObject(json)
-            val userId = p.optString("userId")
-            val username = p.optString("username")
-            if (userId == ownerId && username.isNotBlank()) Prefs.setUsername(ownerId, username)
-            val followers = p.optInt("followers")
-            val following = p.optInt("following")
-            bg {
-                Db.update(
-                    snapshotId,
-                    ContentValues().apply {
-                        put("target_ig_id", userId)
-                        put("target_username", username)
-                        put("target_full_name", p.optString("fullName"))
-                        put("target_pic", p.optString("picUrl"))
-                        put("target_verified", p.optBoolean("isVerified"))
-                        put("followers_count", followers)
-                        put("following_count", following)
-                    },
-                )
-            }
-            main.post {
-                val cur = _live.value ?: return@post
-                publish(cur.copy(followersTotal = followers, followingTotal = following), force = true)
-            }
+    private fun goForeground(text: String) {
+        runCatching {
+            ServiceCompat.startForeground(
+                this, Notifier.ID_PROGRESS, Notifier.progress(this, text),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+            )
         }
+    }
 
-        @JavascriptInterface
-        fun onProgress(id: String, json: String) {
-            val p = JSONObject(json)
-            main.post {
-                val cur = _live.value ?: return@post
-                val phase = p.optString("phase")
-                val rests = if (phase == "rest" && cur.phase != "rest") cur.rests + 1 else cur.rests
-                publish(cur.copy(phase = phase, restLeftMs = p.optLong("restLeftMs"), rests = rests), force = phase != cur.phase)
-            }
-        }
+    private fun acquireWakeLock() {
+        wakeLock = getSystemService(PowerManager::class.java)
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "imud::snapshot")
+            ?.apply { acquire(3L * 60 * 60 * 1000) }
+    }
 
-        @JavascriptInterface
-        fun onPage(id: String, kind: String, json: String) {
-            val arr = JSONArray(json)
-            val users = (0 until arr.length()).map { i ->
-                val u = arr.getJSONObject(i)
-                IgUser(u.optString("id"), u.optString("username"), u.optString("fullName"), u.optString("picUrl"), u.optBoolean("isVerified"))
-            }
-            val start = positions.getValue(kind)
-            positions[kind] = start + users.size
-            bg { Db.addUsers(snapshotId, kind, users, start) }
-            main.post {
-                val cur = _live.value ?: return@post
-                val found = (users.reversed().map { FoundUser(it, kind) } + cur.recent).take(RECENT_LIMIT)
-                publish(
-                    if (kind == "followers") cur.copy(followers = cur.followers + users.size, recent = found)
-                    else cur.copy(following = cur.following + users.size, recent = found),
-                )
-            }
-        }
+    private fun releaseWakeLock() {
+        wakeLock?.takeIf { it.isHeld }?.let { runCatching { it.release() } }
+        wakeLock = null
+    }
 
-        @JavascriptInterface
-        fun onDone(id: String, json: String) {
-            val p = JSONObject(json)
-            main.post {
-                if (finished) return@post
-                finished = true
-                main.removeCallbacksAndMessages(null)
-                val sid = snapshotId
-                bg {
-                    Db.update(
-                        sid,
-                        ContentValues().apply {
-                            put("status", Status.DONE)
-                            put("complete", p.optBoolean("complete"))
-                            put("fetched_followers", p.optInt("followersFetched"))
-                            put("fetched_following", p.optInt("followingFetched"))
-                            put("phase", "")
-                        },
-                    )
-                    Notifier.afterSnapshot(applicationContext, sid)
-                }
-                _live.value = null
-                stopSelfNow()
-            }
-        }
+    private fun stopSelfNow() {
+        network.stop()
+        releaseWakeLock()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
 
-        @JavascriptInterface
-        fun onError(id: String, code: String, message: String) {
-            main.post {
-                if (code == "cancelled") {
-                    finish(Status.CANCELLED, null, null)
-                } else {
-                    val (c, m) = errorFor(code, message)
-                    finish(Status.FAILED, c, m)
-                }
+    private fun bg(block: () -> Unit) {
+        runCatching {
+            io.execute {
+                runCatching(block).onFailure { AppLog.e(tag, "database write failed", it) }
             }
         }
+    }
+
+    private fun fmt(n: Int) = NumberFormat.getIntegerInstance().format(n)
+
+    private fun publish(live: LiveSnapshot, force: Boolean = false) {
+        _live.value = live
+        val now = System.currentTimeMillis()
+        if (!force && now - lastNotify < 1000) return
+        lastNotify = now
+        val text = waitText(this, live) ?: when (live.phase) {
+            "following" -> getString(R.string.progress_following, fmt(live.following), fmt(live.followingTotal))
+            "followers", "search" -> getString(R.string.progress_followers, fmt(live.followers), fmt(live.followersTotal))
+            else -> getString(R.string.notif_preparing)
+        }
+        val (done, total) = if (live.phase == "following") live.following to live.followingTotal else live.followers to live.followersTotal
+        Notifier.updateProgress(this, text, done, total)
     }
 }

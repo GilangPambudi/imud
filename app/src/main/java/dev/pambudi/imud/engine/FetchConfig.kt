@@ -1,0 +1,66 @@
+package dev.pambudi.imud.engine
+
+import dev.pambudi.imud.data.Settings
+
+/** Every knob of a snapshot run, read once from Settings when the run starts. */
+data class FetchConfig(
+    /** "webview": requests run inside a hidden Instagram WebView (tested). "native": the app's own HTTP client with the WebView's cookies. */
+    val engine: String = "webview",
+    /** "auto": JSON profile API, then the profile page as fallback. "api" or "html": only that one. */
+    val profileSource: String = "auto",
+    val pageSize: Int = 12,
+    val pauseMinMs: Long = 2_500,
+    val pauseMaxMs: Long = 4_000,
+    val requestTimeoutMs: Long = 30_000,
+    /** Retries of one request after a network error, timeout or server error (5xx). */
+    val maxRetries: Int = 6,
+    /** How long a run waits for the internet to come back before it gives up. */
+    val offlineWaitMs: Long = 15 * 60_000L,
+    /** Rest after HTTP 429, and how many rests a run may take. */
+    val restMs: Long = 72_000,
+    val maxRests: Int = 3,
+    /** After a 429, slow the pauses down (up to 3x) and speed back up after a run of good pages. */
+    val adaptivePace: Boolean = true,
+    /** Search by username prefix to fill a list that pagination left short of 98%. */
+    val gapSearch: Boolean = true,
+    /** Start over from the saved cursor after a run breaks on the network, a stall or a dead WebView. */
+    val autoRecover: Boolean = true,
+    val maxRecoveries: Int = 3,
+    /** No sign of life from a run for this long counts as stuck. */
+    val stallMs: Long = 3 * 60_000L,
+    /** Log every request, not only problems. */
+    val verboseLog: Boolean = true,
+) {
+    companion object {
+        fun from(s: Settings): FetchConfig {
+            val (min, max) = when (s.fetchSpeed) {
+                "slow" -> 4_000L to 7_000L
+                "fast" -> 1_200L to 2_500L
+                else -> 2_500L to 4_000L
+            }
+            val timeout = s.requestTimeoutSec.coerceIn(5, 120) * 1000L
+            return FetchConfig(
+                engine = if (s.fetchEngine == "native") "native" else "webview",
+                profileSource = s.profileSource.takeIf { it in listOf("auto", "api", "html") } ?: "auto",
+                pageSize = s.pageSize.coerceIn(12, 100),
+                pauseMinMs = min,
+                pauseMaxMs = max,
+                requestTimeoutMs = timeout,
+                maxRetries = s.maxRetries.coerceIn(0, 20),
+                offlineWaitMs = s.offlineWaitMin.coerceIn(1, 120) * 60_000L,
+                restMs = s.restSec.coerceIn(30, 900) * 1000L,
+                maxRests = s.maxRests.coerceIn(0, 10),
+                adaptivePace = s.adaptivePace,
+                gapSearch = s.gapSearch,
+                autoRecover = s.autoRecover,
+                stallMs = maxOf(3 * 60_000L, timeout * 3),
+                verboseLog = s.verboseLog,
+            )
+        }
+    }
+
+    fun describe(): String =
+        "engine=$engine profile=$profileSource page=$pageSize pause=${pauseMinMs}-${pauseMaxMs}ms timeout=${requestTimeoutMs}ms " +
+            "retries=$maxRetries offlineWait=${offlineWaitMs / 60_000}m rest=${restMs / 1000}s x$maxRests " +
+            "adaptive=$adaptivePace gapSearch=$gapSearch autoRecover=$autoRecover"
+}

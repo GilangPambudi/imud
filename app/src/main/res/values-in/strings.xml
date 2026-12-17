@@ -41,7 +41,7 @@
     <string name="phase_followers">Menarik followers</string>
     <string name="phase_following">Menarik following</string>
     <string name="phase_search">Melengkapi yang kurang</string>
-    <string name="resting">Istirahat %1$d dtk (%2$d/3)</string>
+    <string name="resting">Istirahat %1$d dtk (%2$d/%3$d)</string>
     <string name="progress_followers">Followers %1$s / %2$s</string>
     <string name="progress_following">Following %1$s / %2$s</string>
     <string name="notif_preparing">Menyiapkan snapshot</string>
@@ -68,4 +68,8 @@
     <string name="err_timeout">Snapshot dihentikan sistem.</string>
     <string name="err_username_unknown">imud belum tahu username kamu. Cek akunmu sekali lewat Akun lain, setelah itu Snapshot baru bisa dipakai.</string>
     <string name="err_stale">Snapshot berhenti karena app ditutup.</string>
+    <string name="phase_retry">Koneksi tersendat, coba lagi dalam %1$d dtk (%2$d/%3$d)</string>
+    <string name="phase_offline">Menunggu internet, maksimal %1$d mnt</string>
+    <string name="phase_recover">Memulihkan, lanjut dalam %1$d dtk (%2$d/%3$d)</string>
+    <string name="err_unknown">Ada yang salah: %1$s</string>
 </resources>

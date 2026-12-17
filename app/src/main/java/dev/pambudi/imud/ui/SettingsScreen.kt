@@ -93,6 +93,7 @@ fun SettingsScreen(
     onLogin: () -> Unit,
     onLogout: () -> Unit,
     onFetchTest: () -> Unit,
+    onOpenLog: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val context = LocalContext.current
@@ -166,6 +167,23 @@ fun SettingsScreen(
                             )
                         }
                     }
+                },
+            )
+        }
+        item {
+            SettingsGroup(
+                stringResource(R.string.s_fetch),
+                buildList<@Composable () -> Unit> {
+                    add {
+                        LinkRow(
+                            stringResource(R.string.fs_title),
+                            fetchSummary(context, settings),
+                            enabled = live == null,
+                            onClick = { sheet = "fetch" },
+                        )
+                    }
+                    add { LinkRow(stringResource(R.string.log_title), stringResource(R.string.log_sub), onClick = onOpenLog) }
+                    add { LinkRow(stringResource(R.string.fetch_test), stringResource(R.string.fetch_test_sub), onClick = onFetchTest) }
                 },
             )
         }
@@ -251,7 +269,6 @@ fun SettingsScreen(
                             onClick = { openUrl(context, Updater.REPO_URL) },
                         )
                     }
-                    add { LinkRow(stringResource(R.string.fetch_test), stringResource(R.string.fetch_test_sub), onClick = onFetchTest) }
                 },
             )
         }
@@ -259,6 +276,7 @@ fun SettingsScreen(
 
     when (sheet) {
         "schedule" -> ScheduleSheet(onDismiss = { sheet = null })
+        "fetch" -> FetchSettingsSheet(onDismiss = { sheet = null })
         "tabs" -> TabOrderSheet(settings.tabOrder, onDismiss = { sheet = null })
         "account" -> AccountSheet(
             loggedIn = loggedIn,
@@ -328,7 +346,7 @@ fun SettingsScreen(
     }
 }
 
-private fun rowShape(index: Int, count: Int): Shape = when {
+internal fun rowShape(index: Int, count: Int): Shape = when {
     count == 1 -> RoundedCornerShape(24.dp)
     index == 0 -> RoundedCornerShape(24.dp, 24.dp, 6.dp, 6.dp)
     index == count - 1 -> RoundedCornerShape(6.dp, 6.dp, 24.dp, 24.dp)
@@ -401,7 +419,7 @@ internal fun LinkRow(
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -420,7 +438,7 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
 }
 
 @Composable
-private fun SegRow(title: String, options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+internal fun SegRow(title: String, options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

@@ -82,7 +82,7 @@ import kotlinx.coroutines.withContext
 private const val TAB_CHANGES = 3
 
 @Composable
-fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
+fun ResultScreen(snapshotId: Long, onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val snapshots by Db.snapshots.collectAsStateWithLifecycle()
@@ -209,6 +209,10 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit) {
                                     text = { Text(stringResource(R.string.fill_in)) },
                                     onClick = { menuOpen = false; fillIn() },
                                     enabled = canFill && live == null,
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.log_open)) },
+                                    onClick = { menuOpen = false; onOpenLog() },
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.export_csv)) },

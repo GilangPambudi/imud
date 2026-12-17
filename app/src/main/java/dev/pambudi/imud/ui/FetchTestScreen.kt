@@ -2,13 +2,8 @@
 
 package dev.pambudi.imud.ui
 
-import android.annotation.SuppressLint
-import android.os.Handler
-import android.os.Looper
-import android.view.ViewGroup
-import android.webkit.JavascriptInterface
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.app.Activity
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -39,103 +33,75 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import dev.pambudi.imud.engine.Session
-import org.json.JSONArray
-import org.json.JSONObject
+import dev.pambudi.imud.R
+import dev.pambudi.imud.data.IgUser
+import dev.pambudi.imud.data.Prefs
+import dev.pambudi.imud.engine.EngineListener
+import dev.pambudi.imud.engine.EngineLog
+import dev.pambudi.imud.engine.EngineState
+import dev.pambudi.imud.engine.FetchConfig
+import dev.pambudi.imud.engine.IgEngine
+import dev.pambudi.imud.engine.IgError
+import dev.pambudi.imud.engine.IgProfile
+import dev.pambudi.imud.engine.NativeTransport
+import dev.pambudi.imud.engine.NetworkMonitor
+import dev.pambudi.imud.engine.RunInput
+import dev.pambudi.imud.engine.WebViewTransport
+import dev.pambudi.imud.log.AppLog
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private class FetchState {
-    var pageReady by mutableStateOf(false)
-    var running by mutableStateOf(false)
-    var jobId by mutableStateOf("")
-    var phase by mutableStateOf("")
-    var restLeft by mutableStateOf(0L)
-    var followersTotal by mutableStateOf(0)
-    var followingTotal by mutableStateOf(0)
-    var followersIds = HashSet<String>()
-    var followingIds = HashSet<String>()
-    var followersCount by mutableStateOf(0)
-    var followingCount by mutableStateOf(0)
-    var startedAt by mutableStateOf(0L)
-    var result by mutableStateOf("")
-    val log = mutableStateListOf<String>()
-
-    fun add(line: String) {
-        log.add(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date()) + "  " + line)
-    }
-}
-
-private class Bridge(private val s: FetchState) {
-    private val main = Handler(Looper.getMainLooper())
-    private fun ui(block: () -> Unit) = main.post(block)
-
-    @JavascriptInterface
-    fun onProfile(jobId: String, json: String) = ui {
-        val p = JSONObject(json)
-        s.followersTotal = p.optInt("followers")
-        s.followingTotal = p.optInt("following")
-        s.add("profile @${p.optString("username")} id=${p.optString("userId")} followers=${s.followersTotal} following=${s.followingTotal} private=${p.optBoolean("isPrivate")}")
-    }
-
-    @JavascriptInterface
-    fun onProgress(jobId: String, json: String) = ui {
-        val p = JSONObject(json)
-        val phase = p.optString("phase")
-        if (phase != s.phase) s.add("phase $phase (${p.optInt("fetched")}/${p.optInt("total")})")
-        s.phase = phase
-        s.restLeft = p.optLong("restLeftMs")
-    }
-
-    @JavascriptInterface
-    fun onPage(jobId: String, kind: String, json: String) = ui {
-        val arr = JSONArray(json)
-        val ids = if (kind == "followers") s.followersIds else s.followingIds
-        for (i in 0 until arr.length()) ids.add(arr.getJSONObject(i).optString("id"))
-        s.followersCount = s.followersIds.size
-        s.followingCount = s.followingIds.size
-    }
-
-    @JavascriptInterface
-    fun onDone(jobId: String, json: String) = ui {
-        val p = JSONObject(json)
-        val secs = (System.currentTimeMillis() - s.startedAt) / 1000
-        s.result = "followers ${p.optInt("followersFetched")}/${p.optInt("followersTotal")} · following ${p.optInt("followingFetched")}/${p.optInt("followingTotal")} · complete=${p.optBoolean("complete")} · ${secs / 60}m ${secs % 60}s"
-        s.add("done: ${s.result}")
-        s.running = false
-    }
-
-    @JavascriptInterface
-    fun onError(jobId: String, code: String, message: String) = ui {
-        s.result = "error $code: $message"
-        s.add(s.result)
-        s.running = false
-    }
-}
-
-@SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
+/**
+ * Debug screen: runs the same engine as a snapshot for one username with the current fetch settings,
+ * without saving anything. Everything it logs also goes to the app log under the tag "test".
+ */
 @Composable
 fun FetchTestScreen(onClose: () -> Unit) {
     val context = LocalContext.current
-    val state = remember { FetchState() }
-    var webView by remember { mutableStateOf<WebView?>(null) }
+    val scope = rememberCoroutineScope()
     var username by remember { mutableStateOf("") }
-    val script = remember { context.assets.open("ig_fetch.js").bufferedReader().use { it.readText() } }
+    var running by remember { mutableStateOf(false) }
+    var phase by remember { mutableStateOf("") }
+    var followers by remember { mutableIntStateOf(0) }
+    var following by remember { mutableIntStateOf(0) }
+    var followersTotal by remember { mutableIntStateOf(0) }
+    var followingTotal by remember { mutableIntStateOf(0) }
+    var result by remember { mutableStateOf("") }
+    var job by remember { mutableStateOf<Job?>(null) }
+    val log = remember { mutableStateListOf<String>() }
     val listState = rememberLazyListState()
+    val network = remember { NetworkMonitor(context.applicationContext) }
+
+    fun add(level: Char, line: String) {
+        when (level) {
+            'E' -> AppLog.e("test", line)
+            'W' -> AppLog.w("test", line)
+            else -> AppLog.i("test", line)
+        }
+        val stamp = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
+        scope.launch(Dispatchers.Main) { log.add("$stamp $level $line") }
+    }
 
     fun cancel() {
-        if (state.running) webView?.evaluateJavascript("window.imudCancel(${JSONObject.quote(state.jobId)})", null)
+        job?.cancel()
     }
 
     BackHandler {
@@ -143,27 +109,81 @@ fun FetchTestScreen(onClose: () -> Unit) {
         onClose()
     }
 
-    LaunchedEffect(state.log.size) {
-        if (state.log.isNotEmpty()) listState.animateScrollToItem(state.log.size - 1)
-    }
+    LaunchedEffect(log.size) { if (log.isNotEmpty()) listState.animateScrollToItem(log.size - 1) }
 
     DisposableEffect(Unit) {
+        network.start()
+        val window = (context as? Activity)?.window
+        window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose {
-            webView?.apply {
-                stopLoading()
-                loadUrl("about:blank")
-                destroy()
+            job?.cancel()
+            network.stop()
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    fun start() {
+        val cfg = FetchConfig.from(Prefs.settings.value)
+        followers = 0; following = 0; followersTotal = 0; followingTotal = 0; result = ""; phase = ""
+        running = true
+        add('I', "start @$username, ${cfg.describe()}")
+        val started = System.currentTimeMillis()
+        job = scope.launch {
+            val transport = if (cfg.engine == "native") NativeTransport(context.applicationContext)
+            else WebViewTransport(context.applicationContext) { add('W', it) }
+            val listener = object : EngineListener {
+                override fun onProfile(profile: IgProfile) {
+                    scope.launch(Dispatchers.Main) {
+                        followersTotal = profile.followers
+                        followingTotal = profile.following
+                    }
+                }
+
+                override fun onPage(kind: String, users: List<IgUser>) {
+                    scope.launch(Dispatchers.Main) {
+                        if (kind == "followers") followers += users.size else following += users.size
+                    }
+                }
+
+                override fun onState(state: EngineState) {
+                    val text = when (state.phase) {
+                        "rest", "retry", "offline" -> "${state.phase} ${state.waitLeftMs / 1000}s"
+                        else -> state.phase
+                    }
+                    scope.launch(Dispatchers.Main) { phase = text }
+                }
             }
-            webView = null
+            try {
+                val r = withContext(Dispatchers.Default) {
+                    IgEngine(cfg, transport, network.online, listener, EngineLog(::add)).run(RunInput(userId = null, username = username))
+                }
+                val secs = (System.currentTimeMillis() - started) / 1000
+                result = "followers ${r.followersFetched}/${r.followersTotal} · following ${r.followingFetched}/${r.followingTotal} · " +
+                    "complete=${r.complete} · ${secs / 60}m ${secs % 60}s"
+                add('I', "done: $result")
+            } catch (e: CancellationException) {
+                result = "cancelled"
+                add('W', "cancelled")
+            } catch (e: IgError) {
+                result = "error ${e.code}: ${e.message}"
+                add('E', result)
+            } catch (e: Throwable) {
+                result = "error: ${e.javaClass.simpleName}: ${e.message}"
+                AppLog.e("test", "unexpected error", e)
+                log.add(result)
+            } finally {
+                transport.close()
+                running = false
+            }
         }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Fetch test") },
+                title = { Text(stringResource(R.string.fetch_test)) },
                 navigationIcon = {
-                    IconButton(onClick = { cancel(); onClose() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                    IconButton(onClick = { cancel(); onClose() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                 },
             )
         },
@@ -177,71 +197,30 @@ fun FetchTestScreen(onClose: () -> Unit) {
                 onValueChange = { username = it.trim().removePrefix("@") },
                 label = { Text("Username") },
                 singleLine = true,
-                enabled = !state.running,
+                enabled = !running,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    enabled = state.pageReady && !state.running && username.isNotBlank(),
-                    onClick = {
-                        state.followersIds.clear()
-                        state.followingIds.clear()
-                        state.followersCount = 0
-                        state.followingCount = 0
-                        state.result = ""
-                        state.jobId = "job-" + System.currentTimeMillis()
-                        state.startedAt = System.currentTimeMillis()
-                        state.running = true
-                        state.add("start @$username")
-                        val job = JSONObject().put("jobId", state.jobId).put("username", username).toString()
-                        webView?.evaluateJavascript("window.imudRun(${JSONObject.quote(job)})", null)
-                    },
-                    modifier = Modifier.height(48.dp),
-                ) { Text(if (state.pageReady) "Start" else "Loading Instagram…") }
-                OutlinedButton(enabled = state.running, onClick = { cancel() }, modifier = Modifier.height(48.dp)) { Text("Cancel") }
+                Button(enabled = !running && username.isNotBlank(), onClick = { start() }, modifier = Modifier.height(48.dp)) {
+                    Text(stringResource(R.string.ft_start))
+                }
+                OutlinedButton(enabled = running, onClick = { cancel() }, modifier = Modifier.height(48.dp)) { Text(stringResource(R.string.cancel)) }
             }
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Phase: ${state.phase.ifEmpty { "-" }}" + if (state.phase == "rest") " (${state.restLeft / 1000}s left)" else "")
-                    Text("Followers: ${state.followersCount} / ${state.followersTotal}")
-                    Text("Following: ${state.followingCount} / ${state.followingTotal}")
-                    if (state.result.isNotEmpty()) Text(state.result, color = MaterialTheme.colorScheme.primary)
+                    Text("Phase: ${phase.ifEmpty { "-" }}")
+                    Text("Followers: $followers / $followersTotal")
+                    Text("Following: $following / $followingTotal")
+                    if (result.isNotEmpty()) Text(result, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            Text("Keep this screen open until it finishes. It can take about 10 minutes.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.ft_hint), style = MaterialTheme.typography.bodySmall)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
-                items(state.log) { line ->
+                items(log) { line ->
                     Text(line, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
                 }
             }
-            AndroidView(
-                modifier = Modifier.size(1.dp),
-                factory = { ctx ->
-                    WebView(ctx).apply {
-                        layoutParams = ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                        )
-                        keepScreenOn = true
-                        Session.configure(this)
-                        addJavascriptInterface(Bridge(state), "ImudBridge")
-                        webViewClient = object : WebViewClient() {
-                            override fun onPageFinished(view: WebView?, url: String?) {
-                                if (url == null || !url.startsWith(Session.HOME_URL) || state.pageReady) return
-                                view?.evaluateJavascript(script) {
-                                    state.pageReady = true
-                                    state.add("page ready: $url")
-                                }
-                            }
-                        }
-                        resumeTimers()
-                        onResume()
-                        loadUrl(Session.HOME_URL)
-                        webView = this
-                    }
-                },
-            )
         }
     }
 }

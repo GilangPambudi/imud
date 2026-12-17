@@ -47,6 +47,8 @@ fun AppRoot(onLoggedIn: () -> Unit, openRequest: String? = null, onOpenHandled: 
     val settings by Prefs.settings.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("tabs") }
     var resultId by rememberSaveable { mutableStateOf(0L) }
+    var logFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var logBack by rememberSaveable { mutableStateOf("tabs") }
     var loggedIn by rememberSaveable { mutableStateOf(Session.isLoggedIn()) }
     var onboardingStep by rememberSaveable { mutableIntStateOf(if (loggedIn) 1 else 0) }
     val userId = if (loggedIn) Session.userId() else null
@@ -101,7 +103,16 @@ fun AppRoot(onLoggedIn: () -> Unit, openRequest: String? = null, onOpenHandled: 
             onClose = { screen = "tabs" },
         )
         screen == "fetch" -> FetchTestScreen(onClose = { screen = "tabs" })
-        screen == "result" -> ResultScreen(resultId, onBack = { screen = "tabs" })
+        screen == "result" -> ResultScreen(
+            resultId,
+            onBack = { screen = "tabs" },
+            onOpenLog = {
+                logFilter = "snap#$resultId"
+                logBack = "result"
+                screen = "log"
+            },
+        )
+        screen == "log" -> LogScreen(logFilter, onBack = { screen = logBack })
         !settings.onboardingDone -> OnboardingScreen(
             step = onboardingStep,
             loggedIn = loggedIn,
@@ -130,6 +141,11 @@ fun AppRoot(onLoggedIn: () -> Unit, openRequest: String? = null, onOpenHandled: 
                             loggedIn = false
                         },
                         onFetchTest = { screen = "fetch" },
+                        onOpenLog = {
+                            logFilter = null
+                            logBack = "tabs"
+                            screen = "log"
+                        },
                         contentPadding = bottom,
                     )
                 }
