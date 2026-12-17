@@ -136,7 +136,7 @@
     <string name="fs_profile_api">API</string>
     <string name="fs_profile_html">Page</string>
     <string name="fs_gap">Fill gaps by search</string>
-    <string name="fs_gap_sub">If a list ends below 98%, search usernames by letter to find the rest</string>
+    <string name="fs_gap_sub">Search usernames letter by letter to find the rest of a list that ended below 98%. Light: 40 searches per list, Normal: 80, Deep: 160 and up to 3 letters. Fill in goes on where the last search stopped.</string>
     <string name="fs_g_pace">Pace</string>
     <string name="fs_g_pace_hint">Faster and bigger pages finish sooner but make a 429 (Instagram limiting you) more likely.</string>
     <string name="fs_speed">Pause between requests</string>
@@ -161,4 +161,13 @@
     <string name="fs_reset">Reset to defaults</string>
     <string name="ft_start">Start</string>
     <string name="ft_hint">Uses the fetch settings above and saves nothing. Keep this screen open; it can take about 10 minutes.</string>
+    <string name="fs_depth">Search depth</string>
+    <string name="fs_depth_save">Light</string>
+    <string name="fs_depth_normal">Normal</string>
+    <string name="fs_depth_deep">Deep</string>
+    <string name="fs_g_brake">Auto brake</string>
+    <string name="fs_g_brake_hint">Protects the Instagram account: fewer requests per hour and a pause between snapshots look less like a bot. A run over the limit waits instead of failing.</string>
+    <string name="fs_cap">Requests per hour, at most</string>
+    <string name="fs_gap_between">Time between new snapshots</string>
+    <string name="fs_off">Off</string>
 </resources>

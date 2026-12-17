@@ -74,4 +74,8 @@
     <string name="err_unknown">Ada yang salah: %1$s</string>
     <string name="repeating_other">Instagram terus mengulang halaman followers @%1$s yang sama, jadi daftar ini belum lengkap. Instagram membatasi followers akun lain: untuk daftar lengkap, login sebagai @%1$s lalu pakai Snapshot baru.</string>
     <string name="repeating_own">Instagram terus mengulang halaman yang sama, jadi daftar ini belum lengkap. Coba Lengkapi nanti.</string>
+    <string name="phase_cooldown">Batas request per jam tercapai, lanjut dalam %1$d mnt</string>
+    <string name="gap_title">Snapshot tidak dimulai</string>
+    <string name="gap_body">Rem otomatis: snapshot berikutnya bisa mulai jam %1$s. Ubah di Pengaturan fetch.</string>
+    <string name="gap_home">Rem otomatis: snapshot berikutnya jam %1$s</string>
 </resources>

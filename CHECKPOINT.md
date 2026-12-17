@@ -2,6 +2,13 @@
 
 Newest first. The full plan lives in the project doc "imud mobile: dokumen proyek".
 
+## 2026-12-17 · v1.0.2: smarter gap search and an auto brake
+
+- **Master's log (v1.0.1, 08:10 to 09:04):** the repeat detection worked (paging stopped at 225 in 1.5 min, search brought it to 428). But the search always did exactly 38 single letters: a search answers at most ~25 accounts and never says has_more, so full letters were never split. Following search found 0 new in 38 searches every time (the 23 missing are likely hidden or deactivated). Fill in repeated the same 38 letters for nothing. 454 requests in one hour from a brand-new spare account; Master was logged out soon after (the logout itself is not in the log).
+- **Built:** gap search splits a full answer (20+ accounts) one letter deeper, breadth first, with a budget per list per run (Search depth: Light 40, Normal 80, Deep 160 and 3 letters; default Light). Tried prefixes are kept per snapshot and list (`Prefs.searched`), so Fill in goes on instead of repeating. Search stops after 8 searches with nobody new. Auto brake: at most N requests in any 60 minutes, counted across runs (`RequestBudget`, `Prefs.requestTimes`; 100/200/400/off, default 200), a run over it waits (phase cooldown) instead of failing; and an optional minimum time between new snapshots (off/1/6/24 h, default off) that disables the buttons on Home and shows when the next one can start.
+- **Tests:** 22 engine tests (new: split full answers, stop useless search, continue from tried prefixes, hourly cap waits, budget window).
+- **Release:** v1.0.2 dispatched on `main`.
+
 ## 2026-12-17 · v1.0.1: Instagram repeating other accounts' followers
 
 - **Master's log (v1.0.0, signed in as @bakekok.cukurukuk, checking @gilang.wib):** every request 200, no 429 with WebView, but the followers cursor of another account went back and around (25, 43 … 100, 48, 57 … 278, 221 … 246, 52 …), so paging read the same users again for ~130 pages and ended near 448/682. Following was fine (652/675). Signed in as @gilang.wib itself, the list came complete before (683/684).

@@ -30,6 +30,12 @@ data class Settings(
     val gapSearch: Boolean = true,
     val autoRecover: Boolean = true,
     val verboseLog: Boolean = true,
+    /** Gap search: "save" (40 searches), "normal" (80), "deep" (160, up to 3 letters). */
+    val searchDepth: String = "save",
+    /** Most requests in any 60 minutes; 0 = no limit. */
+    val hourlyCap: Int = 200,
+    /** Minutes that must pass between two new snapshots; 0 = off. */
+    val snapshotGapMin: Int = 0,
 ) {
     companion object {
         val DEFAULT_TABS = listOf("home", "history", "exceptions", "settings")
@@ -83,6 +89,9 @@ object Prefs {
             .putBoolean(K_GAP_SEARCH, s.gapSearch)
             .putBoolean(K_AUTO_RECOVER, s.autoRecover)
             .putBoolean(K_VERBOSE_LOG, s.verboseLog)
+            .putString(K_SEARCH_DEPTH, s.searchDepth)
+            .putInt(K_HOURLY_CAP, s.hourlyCap)
+            .putInt(K_SNAPSHOT_GAP, s.snapshotGapMin)
             .apply()
     }
 
@@ -93,6 +102,33 @@ object Prefs {
     var nextRunAt: Long
         get() = prefs.getLong(K_NEXT_RUN, 0L)
         set(value) = prefs.edit().putLong(K_NEXT_RUN, value).apply()
+
+    /** When the last new snapshot started (for the minimum gap between snapshots). */
+    var lastSnapshotAt: Long
+        get() = prefs.getLong(K_LAST_SNAPSHOT, 0L)
+        set(value) = prefs.edit().putLong(K_LAST_SNAPSHOT, value).apply()
+
+    /** 0 when a new snapshot may start now, else the moment it may. */
+    fun nextSnapshotAllowedAt(now: Long = System.currentTimeMillis()): Long {
+        val gap = settings.value.snapshotGapMin * 60_000L
+        if (gap <= 0) return 0L
+        val at = lastSnapshotAt + gap
+        return if (at > now) at else 0L
+    }
+
+    /** Request times of the last hour, for the hourly cap; kept across runs. */
+    var requestTimes: List<Long>
+        get() = prefs.getString(K_REQUEST_TIMES, null).orEmpty().split(',').mapNotNull { it.toLongOrNull() }
+        set(value) = prefs.edit().putString(K_REQUEST_TIMES, value.joinToString(",")).apply()
+
+    /** Prefixes the gap search already tried for one list of one snapshot: prefix to "was the answer full". */
+    fun searched(snapshotId: Long, kind: String): Map<String, Boolean> =
+        prefs.getString("searched_${snapshotId}_$kind", null).orEmpty().split(',').filter { it.length >= 2 }
+            .associate { it.dropLast(1) to (it.last() == '1') }
+
+    fun setSearched(snapshotId: Long, kind: String, done: Map<String, Boolean>) {
+        prefs.edit().putString("searched_${snapshotId}_$kind", done.entries.joinToString(",") { (p, full) -> p + if (full) "1" else "0" }).apply()
+    }
 
     private fun read() = Settings(
         onboardingDone = prefs.getBoolean(K_ONBOARDING, false),
@@ -118,6 +154,9 @@ object Prefs {
         gapSearch = prefs.getBoolean(K_GAP_SEARCH, true),
         autoRecover = prefs.getBoolean(K_AUTO_RECOVER, true),
         verboseLog = prefs.getBoolean(K_VERBOSE_LOG, true),
+        searchDepth = prefs.getString(K_SEARCH_DEPTH, null) ?: "save",
+        hourlyCap = prefs.getInt(K_HOURLY_CAP, 200),
+        snapshotGapMin = prefs.getInt(K_SNAPSHOT_GAP, 0),
     )
 
     private fun readTabOrder(): List<String> {
@@ -150,4 +189,9 @@ object Prefs {
     private const val K_GAP_SEARCH = "gap_search"
     private const val K_AUTO_RECOVER = "auto_recover"
     private const val K_VERBOSE_LOG = "verbose_log"
+    private const val K_SEARCH_DEPTH = "search_depth"
+    private const val K_HOURLY_CAP = "hourly_cap"
+    private const val K_SNAPSHOT_GAP = "snapshot_gap_min"
+    private const val K_LAST_SNAPSHOT = "last_snapshot_at"
+    private const val K_REQUEST_TIMES = "request_times"
 }

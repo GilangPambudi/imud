@@ -39,7 +39,8 @@ fun fetchSummary(context: Context, s: Settings): String {
             else -> R.string.fs_speed_normal
         },
     )
-    return "$engine · $speed · ${s.pageSize}/page"
+    val cap = if (s.hourlyCap > 0) "≤${s.hourlyCap}/h" else "∞/h"
+    return "$engine · $speed · ${s.pageSize}/page · $cap"
 }
 
 @Composable
@@ -115,6 +116,17 @@ fun FetchSettingsSheet(onDismiss: () -> Unit) {
                             set { it.copy(gapSearch = on) }
                         }
                     },
+                    {
+                        SegRow(
+                            stringResource(R.string.fs_depth),
+                            listOf(
+                                "save" to stringResource(R.string.fs_depth_save),
+                                "normal" to stringResource(R.string.fs_depth_normal),
+                                "deep" to stringResource(R.string.fs_depth_deep),
+                            ),
+                            s.searchDepth,
+                        ) { v -> set { it.copy(searchDepth = v) } }
+                    },
                 ),
             )
 
@@ -184,6 +196,27 @@ fun FetchSettingsSheet(onDismiss: () -> Unit) {
             )
 
             Group(
+                stringResource(R.string.fs_g_brake),
+                stringResource(R.string.fs_g_brake_hint),
+                listOf<@Composable () -> Unit>(
+                    {
+                        SegRow(
+                            stringResource(R.string.fs_cap),
+                            listOf("100" to "100", "200" to "200", "400" to "400", "0" to stringResource(R.string.fs_off)),
+                            s.hourlyCap.toString(),
+                        ) { v -> set { it.copy(hourlyCap = v.toInt()) } }
+                    },
+                    {
+                        SegRow(
+                            stringResource(R.string.fs_gap_between),
+                            listOf("0" to stringResource(R.string.fs_off), "60" to "1 h", "360" to "6 h", "1440" to "24 h"),
+                            s.snapshotGapMin.toString(),
+                        ) { v -> set { it.copy(snapshotGapMin = v.toInt()) } }
+                    },
+                ),
+            )
+
+            Group(
                 stringResource(R.string.fs_g_log),
                 null,
                 listOf<@Composable () -> Unit>(
@@ -204,7 +237,8 @@ fun FetchSettingsSheet(onDismiss: () -> Unit) {
                             pageSize = d.pageSize, requestTimeoutSec = d.requestTimeoutSec, maxRetries = d.maxRetries,
                             offlineWaitMin = d.offlineWaitMin, restSec = d.restSec, maxRests = d.maxRests,
                             adaptivePace = d.adaptivePace, gapSearch = d.gapSearch, autoRecover = d.autoRecover,
-                            verboseLog = d.verboseLog,
+                            verboseLog = d.verboseLog, searchDepth = d.searchDepth, hourlyCap = d.hourlyCap,
+                            snapshotGapMin = d.snapshotGapMin,
                         )
                     }
                 },

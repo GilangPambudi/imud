@@ -130,7 +130,7 @@
     <string name="fs_profile_api">API</string>
     <string name="fs_profile_html">Halaman</string>
     <string name="fs_gap">Lengkapi lewat pencarian</string>
-    <string name="fs_gap_sub">Kalau daftar berhenti di bawah 98%, cari username per huruf untuk menemukan sisanya</string>
+    <string name="fs_gap_sub">Cari username huruf demi huruf untuk menemukan sisa daftar yang berhenti di bawah 98%. Hemat: 40 pencarian per daftar, Normal: 80, Dalam: 160 dan sampai 3 huruf. Lengkapi melanjutkan dari pencarian terakhir.</string>
     <string name="fs_g_pace">Kecepatan</string>
     <string name="fs_g_pace_hint">Makin cepat dan makin besar halamannya, makin cepat selesai, tapi makin gampang kena 429 (dibatasi Instagram).</string>
     <string name="fs_speed">Jeda antar request</string>
@@ -155,4 +155,13 @@
     <string name="fs_reset">Kembalikan ke bawaan</string>
     <string name="ft_start">Mulai</string>
     <string name="ft_hint">Pakai pengaturan fetch di atas dan tidak menyimpan apa pun. Biarkan layar ini terbuka; bisa sekitar 10 menit.</string>
+    <string name="fs_depth">Kedalaman pencarian</string>
+    <string name="fs_depth_save">Hemat</string>
+    <string name="fs_depth_normal">Normal</string>
+    <string name="fs_depth_deep">Dalam</string>
+    <string name="fs_g_brake">Rem otomatis</string>
+    <string name="fs_g_brake_hint">Melindungi akun Instagram: lebih sedikit request per jam dan jeda antar snapshot terlihat kurang seperti bot. Kalau lewat batas, snapshot menunggu, bukan gagal.</string>
+    <string name="fs_cap">Request per jam, maksimal</string>
+    <string name="fs_gap_between">Jeda antar snapshot baru</string>
+    <string name="fs_off">Mati</string>
 </resources>

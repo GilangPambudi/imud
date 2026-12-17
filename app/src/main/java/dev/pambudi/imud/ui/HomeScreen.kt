@@ -80,6 +80,15 @@ fun HomeScreen(
         .distinctBy { it.targetUsername.lowercase() }
         .take(5)
     var online by remember { mutableStateOf(SnapshotService.isOnline(context)) }
+    val homeSettings by Prefs.settings.collectAsStateWithLifecycle()
+    var clock by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(30_000)
+            clock = System.currentTimeMillis()
+        }
+    }
+    val allowedAt = remember(clock, homeSettings.snapshotGapMin, live) { Prefs.nextSnapshotAllowedAt() }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var pendingUsername by rememberSaveable { mutableStateOf<String?>(null) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -156,12 +165,12 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = { startSnapshot() },
-                    enabled = current == null && online,
+                    enabled = current == null && online && allowedAt == 0L,
                     modifier = Modifier.weight(1f).height(56.dp),
                 ) { Text(stringResource(R.string.new_snapshot)) }
                 FilledTonalButton(
                     onClick = { sheetOpen = true },
-                    enabled = current == null && online,
+                    enabled = current == null && online && allowedAt == 0L,
                     modifier = Modifier.height(56.dp),
                 ) { Text(stringResource(R.string.other_account)) }
             }
@@ -169,6 +178,13 @@ fun HomeScreen(
                 Text(stringResource(R.string.another_running), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             } else if (!online) {
                 TextButton(onClick = { online = SnapshotService.isOnline(context) }) { Text(stringResource(R.string.no_internet)) }
+            } else if (allowedAt > 0L) {
+                Text(
+                    stringResource(R.string.gap_home, java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(allowedAt))),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
             }
         }
         item { ScheduleCard() }

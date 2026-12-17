@@ -17,7 +17,7 @@ import org.junit.Test
 import java.net.URLDecoder
 
 /** A pretend instagram.com: profile 42 with [followers] followers (ids 1000+) and [following] following (ids 2000+). */
-private class FakeIg(val followers: Int = 30, val following: Int = 20) : Transport {
+private class FakeIg(val followers: Int = 30, val following: Int = 20, val searchCap: Int = Int.MAX_VALUE) : Transport {
     override val name = "fake"
     val paths = mutableListOf<String>()
     var resets = 0
@@ -58,7 +58,7 @@ private class FakeIg(val followers: Int = 30, val following: Int = 20) : Transpo
         val body = JSONObject()
         val query = q["query"]
         if (query != null) {
-            (0 until total).filter { "$prefix$it".startsWith(query) }.forEach { users.put(user(base + it, "$prefix$it")) }
+            (0 until total).filter { "$prefix$it".startsWith(query) }.take(searchCap).forEach { users.put(user(base + it, "$prefix$it")) }
         } else {
             val count = q.getValue("count").toInt()
             val start = q["max_id"]?.toInt() ?: 0
@@ -101,7 +101,13 @@ class IgEngineTest {
         rec: Recorder,
         config: FetchConfig = cfg,
         online: MutableStateFlow<Boolean>? = null,
-    ) = IgEngine(config, ig, online, rec, EngineLog { level, msg -> rec.log += "$level $msg" }, now = { testScheduler.currentTime })
+        budget: RequestBudget? = null,
+    ) = IgEngine(config, ig, online, rec, EngineLog { level, msg -> rec.log += "$level $msg" }, now = { testScheduler.currentTime }, budget = budget)
+
+    /** Followers paging ends after the first page, so the rest has to come from search. */
+    private fun FakeIg.pagingStopsEarly() {
+        hook = { p -> if (p.contains("/followers/") && p.contains("max_id")) ok(p, """{"users":[],"status":"ok"}""") else null }
+    }
 
     private suspend fun expectError(code: String, block: suspend () -> Unit) {
         try {
@@ -326,6 +332,71 @@ class IgEngineTest {
         val r = engine(ig, Recorder(), cfg.copy(gapSearch = true)).run(RunInput(userId = "42", username = "me"))
         assertEquals(30, r.followersFetched)
         assertTrue(r.complete)
+    }
+
+    @Test
+    fun searchSplitsAFullAnswerOneLetterDeeper() = runTest {
+        // 100 followers f0..f99; a search answers at most 20, so "f" alone cannot reach them all.
+        val ig = FakeIg(followers = 100, searchCap = 20).apply { pagingStopsEarly() }
+        val r = engine(ig, Recorder(), cfg.copy(gapSearch = true, maxSearches = 80)).run(RunInput(userId = "42", username = "me"))
+        assertTrue(r.followersFetched >= 98)
+        assertTrue(ig.paths.any { it.contains("query=f1&") })
+    }
+
+    @Test
+    fun searchStopsWhenItFindsNobodyNew() = runTest {
+        val ig = FakeIg(followers = 30)
+        ig.hook = { p ->
+            when {
+                p.contains("/followers/") && p.contains("query=") -> ig.ok(p, """{"users":[],"status":"ok"}""")
+                p.contains("/followers/") && p.contains("max_id") -> ig.ok(p, """{"users":[],"status":"ok"}""")
+                else -> null
+            }
+        }
+        val rec = Recorder()
+        val r = engine(ig, rec, cfg.copy(gapSearch = true)).run(RunInput(userId = "42", username = "me"))
+        assertEquals(12, r.followersFetched)
+        assertEquals(8, ig.paths.count { it.contains("/followers/") && it.contains("query=") })
+        assertTrue(rec.log.any { it.contains("hidden or deactivated") })
+    }
+
+    @Test
+    fun searchGoesOnFromTheTriedPrefixes() = runTest {
+        val ig = FakeIg(followers = 100, searchCap = 20).apply { pagingStopsEarly() }
+        val tried = "abcdefghijklmnopqrstuvwxyz0123456789_.".associate { it.toString() to (it == 'f') }
+        val saved = mutableMapOf<String, Boolean>()
+        val rec = object : EngineListener {
+            override fun onSearched(kind: String, all: Map<String, Boolean>) {
+                if (kind == "followers") saved.putAll(all)
+            }
+        }
+        IgEngine(cfg.copy(gapSearch = true, maxSearches = 5), ig, null, rec, EngineLog { _, _ -> }, now = { testScheduler.currentTime })
+            .run(RunInput(userId = "42", username = "me", cursorFollowers = Db.CURSOR_DONE, searchedFollowers = tried))
+        val searches = ig.paths.filter { it.contains("/followers/") && it.contains("query=") }
+        assertEquals(5, searches.size)
+        assertTrue("no single letter again", searches.none { Regex("query=[a-z0-9_.]&").containsMatchIn(it) })
+        assertTrue(searches.first().contains("query=fa&"))
+        assertTrue(saved.keys.containsAll(listOf("f", "fa")))
+    }
+
+    @Test
+    fun theHourlyCapWaitsInsteadOfFailing() = runTest {
+        val ig = FakeIg()
+        val rec = Recorder()
+        val budget = RequestBudget(4)
+        val r = engine(ig, rec, budget = budget).run(RunInput(userId = "42", username = "me"))
+        assertTrue(r.complete)
+        assertTrue("cooldown" in rec.phases)
+        assertTrue(rec.log.any { it.contains("hourly limit of") })
+        assertTrue(testScheduler.currentTime >= RequestBudget.HOUR_MS)
+    }
+
+    @Test
+    fun budgetCountsOnlyTheLastHour() {
+        val b = RequestBudget(2, load = { listOf(0L, 1_000L) })
+        assertTrue(b.waitMs(10_000) > 0)
+        assertEquals(0L, b.waitMs(RequestBudget.HOUR_MS + 2_000))
+        assertEquals(0L, RequestBudget(0).waitMs(0))
     }
 
     @Test

@@ -23,6 +23,11 @@ data class FetchConfig(
     val adaptivePace: Boolean = true,
     /** Search by username prefix to fill a list that pagination left short of 98%. */
     val gapSearch: Boolean = true,
+    /** Budget of searches per list per run, and the longest prefix a full answer is split into. */
+    val maxSearches: Int = 40,
+    val maxPrefix: Int = 2,
+    /** Most requests in any 60 minutes (0 = no limit); over it the run waits. */
+    val hourlyCap: Int = 200,
     /** Start over from the saved cursor after a run breaks on the network, a stall or a dead WebView. */
     val autoRecover: Boolean = true,
     val maxRecoveries: Int = 3,
@@ -39,6 +44,11 @@ data class FetchConfig(
                 else -> 2_500L to 4_000L
             }
             val timeout = s.requestTimeoutSec.coerceIn(5, 120) * 1000L
+            val (searches, prefix) = when (s.searchDepth) {
+                "deep" -> 160 to 3
+                "normal" -> 80 to 2
+                else -> 40 to 2
+            }
             return FetchConfig(
                 engine = if (s.fetchEngine == "native") "native" else "webview",
                 profileSource = s.profileSource.takeIf { it in listOf("auto", "api", "html") } ?: "auto",
@@ -52,6 +62,9 @@ data class FetchConfig(
                 maxRests = s.maxRests.coerceIn(0, 10),
                 adaptivePace = s.adaptivePace,
                 gapSearch = s.gapSearch,
+                maxSearches = searches,
+                maxPrefix = prefix,
+                hourlyCap = s.hourlyCap.coerceAtLeast(0),
                 autoRecover = s.autoRecover,
                 stallMs = maxOf(3 * 60_000L, timeout * 3),
                 verboseLog = s.verboseLog,
@@ -62,5 +75,5 @@ data class FetchConfig(
     fun describe(): String =
         "engine=$engine profile=$profileSource page=$pageSize pause=${pauseMinMs}-${pauseMaxMs}ms timeout=${requestTimeoutMs}ms " +
             "retries=$maxRetries offlineWait=${offlineWaitMs / 60_000}m rest=${restMs / 1000}s x$maxRests " +
-            "adaptive=$adaptivePace gapSearch=$gapSearch autoRecover=$autoRecover"
+            "adaptive=$adaptivePace gapSearch=$gapSearch x$maxSearches/${maxPrefix}ch hourlyCap=$hourlyCap autoRecover=$autoRecover"
 }

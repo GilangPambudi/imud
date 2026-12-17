@@ -47,6 +47,9 @@ data class RunInput(
     val following: Set<String> = emptySet(),
     val cursorFollowers: String? = null,
     val cursorFollowing: String? = null,
+    /** Prefixes the gap search already tried: prefix to "the answer was full" (worth splitting). */
+    val searchedFollowers: Map<String, Boolean> = emptyMap(),
+    val searchedFollowing: Map<String, Boolean> = emptyMap(),
 )
 
 data class RunResult(
@@ -74,6 +77,9 @@ interface EngineListener {
 
     /** Paging of [kind] stopped because Instagram kept serving pages already seen. */
     fun onRepeating(kind: String) {}
+
+    /** One gap search done; [all] holds every prefix tried so far for this list. */
+    fun onSearched(kind: String, all: Map<String, Boolean>) {}
     fun onState(state: EngineState) {}
 }
 
@@ -115,6 +121,55 @@ class NetworkMonitor(context: Context) {
     }
 }
 
+/**
+ * At most [limit] requests in any 60 minutes, counted across runs ([load]/[save] keep the times).
+ * Over the limit a run waits instead of failing.
+ */
+class RequestBudget(
+    private val limit: Int,
+    load: () -> List<Long> = { emptyList() },
+    private val save: (List<Long>) -> Unit = {},
+) {
+    private val times = ArrayDeque(load().sorted())
+    private var unsaved = 0
+
+    private fun trim(now: Long) {
+        while (times.isNotEmpty() && times.first() <= now - HOUR_MS) times.removeFirst()
+    }
+
+    /** How long to wait before the next request may go; 0 = now. */
+    @Synchronized
+    fun waitMs(now: Long): Long {
+        if (limit <= 0) return 0
+        trim(now)
+        return if (times.size < limit) 0 else times.first() + HOUR_MS - now + 1_000
+    }
+
+    @Synchronized
+    fun record(now: Long) {
+        if (limit <= 0) return
+        trim(now)
+        times.addLast(now)
+        if (++unsaved >= 5) flush()
+    }
+
+    @Synchronized
+    fun flush() {
+        unsaved = 0
+        save(times.toList())
+    }
+
+    @Synchronized
+    fun used(now: Long): Int {
+        trim(now)
+        return times.size
+    }
+
+    companion object {
+        const val HOUR_MS = 60 * 60_000L
+    }
+}
+
 class IgEngine(
     private val cfg: FetchConfig,
     private val transport: Transport,
@@ -123,6 +178,7 @@ class IgEngine(
     private val logger: EngineLog,
     /** Wall clock; tests pass the virtual clock of their scheduler. */
     private val now: () -> Long = System::currentTimeMillis,
+    private val budget: RequestBudget? = null,
 ) {
     /** Last moment the run showed a sign of life. The service's watchdog reads it. */
     val lastActivity = AtomicLong(now())
@@ -182,6 +238,14 @@ class IgEngine(
         state()
     }
 
+    private suspend fun awaitBudget() {
+        val b = budget ?: return
+        val wait = b.waitMs(now())
+        if (wait <= 0) return
+        logger.log('W', "hourly limit of ${cfg.hourlyCap} requests reached, waiting ${(wait + 59_999) / 60_000} min")
+        waitFor(wait, "cooldown")
+    }
+
     private suspend fun rest() {
         if (rests >= cfg.maxRests) throw IgError("rate_limited", "Instagram kept answering 429 after $rests rests")
         rests++
@@ -209,7 +273,9 @@ class IgEngine(
         while (true) {
             currentCoroutineContext().ensureActive()
             awaitOnline()
+            awaitBudget()
             touch()
+            budget?.record(now())
             val started = now()
             var problem: String
             try {
@@ -357,14 +423,32 @@ class IgEngine(
         return v.toString().takeIf { it.isNotBlank() && it != "null" }
     }
 
-    private suspend fun fillBySearch(userId: String, kind: String, expected: Int, ids: MutableSet<String>) {
+    /**
+     * Fills a list that paging left short by searching usernames by prefix: every letter first, then
+     * the prefixes whose answer was full (Instagram caps a search at about 25 accounts) split one letter
+     * deeper, up to [FetchConfig.maxPrefix] letters. Tried prefixes are kept, so Fill in goes on from
+     * where the last run stopped instead of repeating it.
+     */
+    private suspend fun fillBySearch(userId: String, kind: String, expected: Int, ids: MutableSet<String>, tried: Map<String, Boolean>) {
         if (expected <= 0 || isComplete(ids.size, expected)) return
-        logger.log('I', "$kind: ${ids.size}/$expected after paging, searching by prefix to fill the gap")
+        val done = LinkedHashMap(tried)
+        val queue = ArrayDeque<String>()
+        fun enqueueChildren(prefix: String) {
+            if (prefix.length >= cfg.maxPrefix) return
+            SEARCH_CHARS.forEach { c -> (prefix + c).let { if (it !in done && it !in queue) queue.addLast(it) } }
+        }
+        SEARCH_CHARS.forEach { c -> if (c.toString() !in done) queue.addLast(c.toString()) }
+        done.filter { it.value }.keys.sortedBy { it.length }.forEach(::enqueueChildren)
+        if (queue.isEmpty()) {
+            logger.log('I', "$kind: ${ids.size}/$expected, every prefix up to ${cfg.maxPrefix} letters already searched")
+            return
+        }
+        logger.log('I', "$kind: ${ids.size}/$expected after paging, searching by prefix (${done.size} tried before, ${queue.size} queued, budget ${cfg.maxSearches})")
         phase = "search"
         state()
-        val queue = ArrayDeque(SEARCH_CHARS.map { it.toString() })
         var searches = 0
-        while (queue.isNotEmpty() && !isComplete(ids.size, expected) && searches++ < MAX_SEARCHES) {
+        var found = 0
+        while (queue.isNotEmpty() && !isComplete(ids.size, expected) && searches < cfg.maxSearches) {
             val prefix = queue.removeFirst()
             pause()
             val body = try {
@@ -374,15 +458,32 @@ class IgEngine(
                 logger.log('W', "prefix search stopped: ${e.code} ${e.message}")
                 break
             }
-            collect(ids, kind, body)
-            if ((body.optBoolean("has_more") || nextCursor(body) != null) && prefix.length < MAX_PREFIX) {
-                SEARCH_CHARS.reversed().forEach { queue.addFirst(prefix + it) }
+            searches++
+            val (seen, fresh) = collect(ids, kind, body)
+            found += fresh
+            val full = seen >= SEARCH_FULL || body.optBoolean("has_more") || nextCursor(body) != null
+            done[prefix] = full
+            listener.onSearched(kind, LinkedHashMap(done))
+            if (full) enqueueChildren(prefix)
+            if (searches >= USELESS_AFTER && found == 0) {
+                logger.log(
+                    'W',
+                    "$kind: $searches searches found nobody new; the missing ${expected - ids.size} are likely hidden or deactivated accounts",
+                )
+                break
             }
         }
-        logger.log('I', "$kind: ${ids.size}/$expected after $searches searches")
+        logger.log('I', "$kind: ${ids.size}/$expected after $searches searches (+$found), ${queue.size} prefixes left for Fill in")
     }
 
-    private suspend fun list(userId: String, kind: String, expected: Int, seed: Set<String>, startCursor: String?): Int {
+    private suspend fun list(
+        userId: String,
+        kind: String,
+        expected: Int,
+        seed: Set<String>,
+        startCursor: String?,
+        tried: Map<String, Boolean>,
+    ): Int {
         val ids = seed.toMutableSet()
         phase = kind
         state()
@@ -443,7 +544,7 @@ class IgEngine(
                 pause()
             }
         }
-        if (cfg.gapSearch) fillBySearch(userId, kind, expected, ids)
+        if (cfg.gapSearch) fillBySearch(userId, kind, expected, ids, tried)
         return ids.size
     }
 
@@ -458,8 +559,8 @@ class IgEngine(
         val p = profile(username)
         logger.log('I', "profile @${p.username} id=${p.userId} followers=${p.followers} following=${p.following} private=${p.isPrivate}")
         listener.onProfile(p)
-        val followers = list(p.userId, "followers", p.followers, input.followers, input.cursorFollowers)
-        val following = list(p.userId, "following", p.following, input.following, input.cursorFollowing)
+        val followers = list(p.userId, "followers", p.followers, input.followers, input.cursorFollowers, input.searchedFollowers)
+        val following = list(p.userId, "following", p.following, input.following, input.cursorFollowing, input.searchedFollowing)
         val complete = isComplete(followers, p.followers) && isComplete(following, p.following)
         logger.log('I', "done: followers $followers/${p.followers}, following $following/${p.following}, complete=$complete")
         return RunResult(followers, following, p.followers, p.following, complete)
@@ -468,8 +569,10 @@ class IgEngine(
     companion object {
         const val COMPLETE_RATIO = 0.98
         private const val SEARCH_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789_."
-        private const val MAX_PREFIX = 2
-        private const val MAX_SEARCHES = 80
+        /** A search answer this big is taken as capped by Instagram, so its prefix is split deeper. */
+        private const val SEARCH_FULL = 20
+        /** After this many searches with nobody new, the gap is not reachable by search. */
+        private const val USELESS_AFTER = 8
         private const val REPEAT_WINDOW = 4
         private const val REPEAT_MIN_NEW = 0.15
 

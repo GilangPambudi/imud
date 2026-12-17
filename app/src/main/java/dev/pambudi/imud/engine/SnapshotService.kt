@@ -67,6 +67,7 @@ fun waitText(context: Context, live: LiveSnapshot): String? {
         "retry" -> context.getString(R.string.phase_retry, secs, live.attempt, live.maxAttempts)
         "offline" -> context.getString(R.string.phase_offline, ceil(live.waitLeftMs / 60_000.0).toInt())
         "recover" -> context.getString(R.string.phase_recover, secs, live.recoveries, live.maxRecoveries)
+        "cooldown" -> context.getString(R.string.phase_cooldown, ceil(live.waitLeftMs / 60_000.0).toInt())
         else -> null
     }
 }
@@ -123,6 +124,8 @@ class SnapshotService : Service() {
     private val followingIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
     @Volatile private var cursorFollowers: String? = null
     @Volatile private var cursorFollowing: String? = null
+    @Volatile private var searchedFollowers: Map<String, Boolean> = emptyMap()
+    @Volatile private var searchedFollowing: Map<String, Boolean> = emptyMap()
     private val positions = ConcurrentHashMap(mapOf("followers" to 0, "following" to 0))
 
     private val forceCancel = Runnable { finish(Status.CANCELLED, null, null) }
@@ -174,6 +177,8 @@ class SnapshotService : Service() {
             val (cf, cg) = Db.cursors(resume.id)
             cursorFollowers = cf
             cursorFollowing = cg
+            searchedFollowers = Prefs.searched(resume.id, "followers")
+            searchedFollowing = Prefs.searched(resume.id, "following")
             positions["followers"] = followers.size
             positions["following"] = following.size
             _live.value = LiveSnapshot(
@@ -182,6 +187,15 @@ class SnapshotService : Service() {
                 following = following.size, followingTotal = resume.followingCount,
             )
         } else {
+            val allowedAt = Prefs.nextSnapshotAllowedAt()
+            if (allowedAt > 0) {
+                val at = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(allowedAt))
+                AppLog.w("snap", "new snapshot refused: minimum gap between snapshots, next one at $at")
+                Notifier.status(this, getString(R.string.gap_title), getString(R.string.gap_body, at))
+                stopSelfNow()
+                return START_NOT_STICKY
+            }
+            Prefs.lastSnapshotAt = System.currentTimeMillis()
             val own = targetUsername == null
             snapshotId = Db.create(
                 ownerIgId = owner,
@@ -236,6 +250,8 @@ class SnapshotService : Service() {
         following = followingIds.toSet(),
         cursorFollowers = cursorFollowers,
         cursorFollowing = cursorFollowing,
+        searchedFollowers = searchedFollowers,
+        searchedFollowing = searchedFollowing,
     )
 
     private fun transportFor(cfg: FetchConfig): Transport =
@@ -244,10 +260,20 @@ class SnapshotService : Service() {
 
     private suspend fun runLoop() {
         val cfg = FetchConfig.from(Prefs.settings.value)
+        val budget = RequestBudget(cfg.hourlyCap, { Prefs.requestTimes }, { Prefs.requestTimes = it })
+        log('I', "requests in the last hour: ${budget.used(System.currentTimeMillis())}/${if (cfg.hourlyCap > 0) cfg.hourlyCap else "no limit"}")
+        try {
+            runAttempts(cfg, budget)
+        } finally {
+            budget.flush()
+        }
+    }
+
+    private suspend fun runAttempts(cfg: FetchConfig, budget: RequestBudget) {
         var recoveries = 0
         while (true) {
             val transport = transportFor(cfg)
-            val engine = IgEngine(cfg, transport, network.online, listener, EngineLog(::log))
+            val engine = IgEngine(cfg, transport, network.online, listener, EngineLog(::log), budget = budget)
             try {
                 val result = coroutineScope {
                     val dog = launch { watchdog(engine, cfg) }
@@ -349,6 +375,11 @@ class SnapshotService : Service() {
             val sid = snapshotId
             // Same single-thread executor as addUsers: the cursor is saved only after the page it follows.
             bg { Db.saveCursor(sid, kind, cursor) }
+        }
+
+        override fun onSearched(kind: String, all: Map<String, Boolean>) {
+            if (kind == "followers") searchedFollowers = all else searchedFollowing = all
+            Prefs.setSearched(snapshotId, kind, all)
         }
 
         override fun onRepeating(kind: String) {
