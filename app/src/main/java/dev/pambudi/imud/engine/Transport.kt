@@ -168,7 +168,7 @@ class WebViewTransport(private val context: Context, private val log: (String) -
                     return
                 }
                 if (!url.startsWith(Session.HOME_URL)) return
-                view.evaluateJavascript(shim, null)
+                view?.evaluateJavascript(shim, null)
             }
 
             override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {

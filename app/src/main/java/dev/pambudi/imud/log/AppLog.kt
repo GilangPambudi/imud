@@ -64,10 +64,12 @@ object AppLog {
         all.takeLast(limit)
     }
 
-    fun clear() = synchronized(lock) {
-        val d = dir ?: return
-        File(d, "app.log").delete()
-        File(d, "app.log.1").delete()
+    fun clear() {
+        synchronized(lock) {
+            val d = dir ?: return
+            File(d, "app.log").delete()
+            File(d, "app.log.1").delete()
+        }
     }
 
     /** Copies the log into cache/exports (served by the FileProvider) and returns the copy. */
