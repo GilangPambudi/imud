@@ -51,7 +51,7 @@ jobs:
           fi
 
       - name: Unit tests
-        run: ./gradlew --no-configuration-cache testReleaseUnitTest --stacktrace
+        run: ./gradlew --no-configuration-cache testDebugUnitTest --stacktrace
 
       - name: Upload test report
         if: failure()

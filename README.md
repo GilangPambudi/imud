@@ -26,6 +26,8 @@ Download the APK from the [latest release](https://github.com/GilangPambudi/imud
 ## Features
 
 - **One-tap snapshot** of your own account that keeps running with the screen off, with progress in a notification and a live feed of the accounts found.
+- **Survives a bad connection**: every request has a timeout and is retried with backoff, the run pauses while the phone is offline and goes on when it is back, a stuck run is detected and recovered, and the position in each list is saved after every page, so Fill in continues where it stopped.
+- **Fetch settings** for every knob (request engine, profile source, pace, page size, timeouts, retries, rests) and an **activity log** that shows what each snapshot did and why it failed.
 - **Three lists**: not following back, fans and mutuals, with search, A to Z sort, copy, and open in the Instagram app.
 - **Changes** since the last complete snapshot: who unfollowed you, new followers, and who you followed or unfollowed.
 - **Other accounts**: check any public account, or a private one you follow, by username or profile link.
@@ -39,14 +41,16 @@ Download the APK from the [latest release](https://github.com/GilangPambudi/imud
 
 You sign in to Instagram inside the app. imud then reads your followers and following lists through that session, on your phone's own connection, saves them as a snapshot on the phone, and compares them: who doesn't follow you back, who you don't follow back, and mutuals. It only reads; it never follows, unfollows or posts.
 
+Under the hood, a foreground service runs `IgEngine` (`engine/IgEngine.kt`): it reads the profile, pages through `friendships/<id>/followers` and `following`, and fills a list that ends short of 98% with a search by username prefix. Requests go through a `Transport` (`engine/Transport.kt`): a hidden Instagram WebView (default) or the app's own HTTP client with the same cookies. Logs are written to the phone (`log/AppLog.kt`) and shown in Settings, Activity log.
+
 ## Build
 
-Every push builds a signed APK in [GitHub Actions](https://github.com/GilangPambudi/imud/actions/workflows/build.yml); download it from the run's artifacts.
+Every push to `main` runs the unit tests and builds a signed APK in [GitHub Actions](https://github.com/GilangPambudi/imud/actions/workflows/build.yml). A release is made by dispatching that workflow on `main` with a `version` input such as `v1.0.1`; the workflow creates the tag, so tags are never pushed by hand.
 
 To build locally you need JDK 21 and the Android SDK (compileSdk 37):
 
 ```bash
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ```
 
 ## Privacy
