@@ -2,6 +2,7 @@
 
 - **`main` is the Android app** (Kotlin, Jetpack Compose, package `dev.pambudi.imud`). This is the project; work here.
 - **`legacy-web` is the old Next.js web app** (reads an Instagram export ZIP in the browser). It is retired: do not work on it unless Master asks for the web version by name.
+- `mobile` is a stale copy of `main` left from before the swap; never work on it.
 - `CHECKPOINT.md` is the hand-off log, newest first. Read its top entry before starting.
 
 ## Layout
