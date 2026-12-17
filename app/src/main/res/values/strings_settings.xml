@@ -127,7 +127,7 @@
     <string name="fs_title">Fetch settings</string>
     <string name="fs_desc">How imud pulls your lists from Instagram. The defaults are the tested ones; change one thing at a time and check the log.</string>
     <string name="fs_g_method">Method</string>
-    <string name="fs_g_method_hint">WebView runs the requests inside a hidden Instagram page (tested). Native uses the app\'s own connection with the same sign-in, without a WebView (experimental).</string>
+    <string name="fs_g_method_hint">WebView runs the requests inside a hidden Instagram page: use this. Native uses the app\'s own connection without a WebView; Instagram tends to answer it with 429 (limited) right away.</string>
     <string name="fs_engine">Request engine</string>
     <string name="fs_engine_webview">WebView</string>
     <string name="fs_engine_native">Native</string>

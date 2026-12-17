@@ -74,4 +74,6 @@
     <string name="phase_offline">Waiting for the internet, up to %1$d min</string>
     <string name="phase_recover">Recovering, continuing in %1$ds (%2$d/%3$d)</string>
     <string name="err_unknown">Something went wrong: %1$s</string>
+    <string name="repeating_other">Instagram kept repeating the same pages of @%1$s\'s followers, so this list is short. Instagram limits the followers of other accounts: for a full list, sign in as @%1$s and use New snapshot.</string>
+    <string name="repeating_own">Instagram kept repeating the same pages, so this list is short. Try Fill in later.</string>
 </resources>

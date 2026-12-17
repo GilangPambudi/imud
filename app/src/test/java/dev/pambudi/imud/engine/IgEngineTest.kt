@@ -226,25 +226,64 @@ class IgEngineTest {
     }
 
     @Test
-    fun profileFallsBackToThePage() = runTest {
+    fun profileComesFromThePageFirst() = runTest {
         val ig = FakeIg()
         ig.hook = { p ->
-            when {
-                p.startsWith("/api/v1/users/web_profile_info/") -> ig.ok(p, """{"status":"fail"}""")
-                p == "/me/" -> ig.ok(
+            if (p == "/me/") {
+                ig.ok(
                     p,
                     """<html><meta property="og:description" content="30 Followers, 20 Following, 5 Posts - Me (@me)" />
                        <meta property="og:title" content="Me (@me) • Instagram" /> "profile_id":"42" </html>""",
                 )
-                else -> null
+            } else {
+                null
             }
         }
-        val rec = Recorder()
-        val r = engine(ig, rec).run(RunInput(userId = "42", username = "me"))
+        val r = engine(ig, Recorder()).run(RunInput(userId = "42", username = "me"))
         assertEquals(30, r.followersTotal)
         assertEquals(20, r.followingTotal)
         assertTrue(r.complete)
-        assertTrue(rec.log.any { it.contains("trying the profile page") })
+        assertTrue(ig.paths.none { it.startsWith("/api/v1/users/web_profile_info/") })
+    }
+
+    @Test
+    fun profileFallsBackToTheApi() = runTest {
+        // FakeIg answers the profile page with 404, the API with the profile.
+        val rec = Recorder()
+        val r = engine(FakeIg(), rec).run(RunInput(userId = "42", username = "me"))
+        assertEquals(30, r.followersTotal)
+        assertTrue(r.complete)
+        assertTrue(rec.log.any { it.contains("trying the profile API") })
+    }
+
+    @Test
+    fun stopsPagingWhenInstagramRepeatsTheList() = runTest {
+        val ig = FakeIg(followers = 300)
+        // After two real pages, every page is the first page again with a new cursor, forever.
+        ig.hook = { p ->
+            val maxId = Regex("max_id=(\\d+)").find(p)?.groupValues?.get(1)?.toInt()
+            if (p.contains("/followers/") && maxId != null && maxId >= 24) {
+                val again = ig.answer(p.replace("max_id=$maxId", "max_id=0"))
+                val body = JSONObject(again.text).put("next_max_id", (maxId + 12).toString())
+                ig.ok(p, body.toString())
+            } else {
+                null
+            }
+        }
+        var repeated = ""
+        val rec = object : EngineListener {
+            override fun onRepeating(kind: String) {
+                repeated = kind
+            }
+        }
+        val log = mutableListOf<String>()
+        val r = IgEngine(cfg, ig, null, rec, EngineLog { _, m -> log += m }, now = { testScheduler.currentTime })
+            .run(RunInput(userId = "42", username = "me"))
+        assertEquals("followers", repeated)
+        assertEquals(24, r.followersFetched)
+        assertFalse(r.complete)
+        assertEquals(6, ig.listPaths("followers").size)
+        assertTrue(log.any { it.contains("repeating this list") })
     }
 
     @Test

@@ -121,7 +121,7 @@
     <string name="fs_title">Pengaturan fetch</string>
     <string name="fs_desc">Cara imud menarik daftar dari Instagram. Bawaannya yang sudah teruji; ubah satu per satu lalu cek log.</string>
     <string name="fs_g_method">Metode</string>
-    <string name="fs_g_method_hint">WebView menjalankan request di halaman Instagram tersembunyi (teruji). Native pakai koneksi aplikasi sendiri dengan login yang sama, tanpa WebView (eksperimental).</string>
+    <string name="fs_g_method_hint">WebView menjalankan request di halaman Instagram tersembunyi: pakai ini. Native pakai koneksi aplikasi sendiri tanpa WebView; Instagram cenderung langsung membalasnya dengan 429 (dibatasi).</string>
     <string name="fs_engine">Mesin request</string>
     <string name="fs_engine_webview">WebView</string>
     <string name="fs_engine_native">Native</string>

@@ -253,6 +253,16 @@ fun ResultScreen(snapshotId: Long, onBack: () -> Unit, onOpenLog: () -> Unit = {
                                 StatusBadge(snapshot)
                             }
                         }
+                        if (snapshot.errorCode == "repeating" && !snapshot.complete) {
+                            Text(
+                                stringResource(
+                                    if (snapshot.targetIgId == snapshot.ownerIgId) R.string.repeating_own else R.string.repeating_other,
+                                    snapshot.targetUsername,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (canFill) {
                             Text(stringResource(R.string.fill_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             FilledTonalButton(onClick = { fillIn() }, enabled = live == null) { Text(stringResource(R.string.fill_in)) }

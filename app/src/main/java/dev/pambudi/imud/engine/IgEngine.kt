@@ -71,6 +71,9 @@ interface EngineListener {
     fun onProfile(profile: IgProfile) {}
     fun onPage(kind: String, users: List<IgUser>) {}
     fun onCursor(kind: String, cursor: String) {}
+
+    /** Paging of [kind] stopped because Instagram kept serving pages already seen. */
+    fun onRepeating(kind: String) {}
     fun onState(state: EngineState) {}
 }
 
@@ -301,12 +304,13 @@ class IgEngine(
     private suspend fun profile(username: String): IgProfile = when (cfg.profileSource) {
         "api" -> profileFromApi(username)
         "html" -> profileFromHtml(username)
+        // The profile page works from the WebView; the JSON API often answers 404 there, so it is the fallback.
         else -> try {
-            profileFromApi(username)
+            profileFromHtml(username)
         } catch (e: IgError) {
             if (e.code in FATAL) throw e
-            logger.log('W', "profile API failed (${e.code}: ${e.message}), trying the profile page")
-            profileFromHtml(username)
+            logger.log('W', "profile page failed (${e.code}: ${e.message}), trying the profile API")
+            profileFromApi(username)
         }
     }
 
@@ -327,8 +331,9 @@ class IgEngine(
         return body
     }
 
-    private fun collect(ids: MutableSet<String>, kind: String, body: JSONObject) {
-        val arr = body.optJSONArray("users") ?: return
+    /** Adds the page's new users and returns (users on the page, new ones). */
+    private fun collect(ids: MutableSet<String>, kind: String, body: JSONObject): Pair<Int, Int> {
+        val arr = body.optJSONArray("users") ?: return 0 to 0
         val fresh = ArrayList<IgUser>()
         for (i in 0 until arr.length()) {
             val u = arr.optJSONObject(i) ?: continue
@@ -343,6 +348,7 @@ class IgEngine(
             )
         }
         if (fresh.isNotEmpty()) listener.onPage(kind, fresh)
+        return arr.length() to fresh.size
     }
 
     private fun nextCursor(body: JSONObject): String? {
@@ -388,6 +394,9 @@ class IgEngine(
             if (fromSaved) logger.log('I', "$kind: continuing from the saved cursor with ${ids.size} already saved")
             val maxPages = (expected / cfg.pageSize.coerceAtLeast(1)) * 3 + 50
             var pages = 0
+            // (users seen, new users) of the last pages: Instagram can serve another account's list
+            // in a loop of repeated pages, so paging stops once the last pages bring almost nothing new.
+            val recent = ArrayDeque<Pair<Int, Int>>()
             while (true) {
                 currentCoroutineContext().ensureActive()
                 val params = buildMap {
@@ -406,11 +415,25 @@ class IgEngine(
                     throw e
                 }
                 fromSaved = false
-                collect(ids, kind, body)
+                val page = collect(ids, kind, body)
                 state()
                 val next = nextCursor(body)
                 listener.onCursor(kind, next ?: Db.CURSOR_DONE)
                 if (next == null) break
+                recent.addLast(page)
+                if (recent.size > REPEAT_WINDOW) recent.removeFirst()
+                val seen = recent.sumOf { it.first }
+                val fresh = recent.sumOf { it.second }
+                if (recent.size == REPEAT_WINDOW && seen > 0 && fresh < seen * REPEAT_MIN_NEW) {
+                    logger.log(
+                        'W',
+                        "$kind: the last $REPEAT_WINDOW pages had $fresh new of $seen, Instagram is repeating this list; " +
+                            "paging stopped at ${ids.size}/$expected",
+                    )
+                    listener.onCursor(kind, Db.CURSOR_DONE)
+                    listener.onRepeating(kind)
+                    break
+                }
                 if (next == maxId || ++pages > maxPages) {
                     logger.log('W', "$kind: paging stopped (cursor repeated or $pages pages)")
                     listener.onCursor(kind, Db.CURSOR_DONE)
@@ -447,6 +470,8 @@ class IgEngine(
         private const val SEARCH_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789_."
         private const val MAX_PREFIX = 2
         private const val MAX_SEARCHES = 80
+        private const val REPEAT_WINDOW = 4
+        private const val REPEAT_MIN_NEW = 0.15
 
         /** Codes that no retry or recovery can fix. */
         val FATAL = setOf("cancelled", "checkpoint", "not_logged_in", "rate_limited")

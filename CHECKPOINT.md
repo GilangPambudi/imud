@@ -2,6 +2,14 @@
 
 Newest first. The full plan lives in the project doc "imud mobile: dokumen proyek".
 
+## 2026-12-17 · v1.0.1: Instagram repeating other accounts' followers
+
+- **Master's log (v1.0.0, signed in as @bakekok.cukurukuk, checking @gilang.wib):** every request 200, no 429 with WebView, but the followers cursor of another account went back and around (25, 43 … 100, 48, 57 … 278, 221 … 246, 52 …), so paging read the same users again for ~130 pages and ended near 448/682. Following was fine (652/675). Signed in as @gilang.wib itself, the list came complete before (683/684).
+- **Also seen:** `web_profile_info` answers 404 (HTML) from the WebView every time; the native engine got 429 on its very first request.
+- **Fixed:** paging stops when the last 4 pages bring under 15% new users (log line "Instagram is repeating this list"), then the gap search runs; the snapshot gets `error_code = repeating` (status stays done) and Result explains it and tells to sign in as that account for a full list. Profile source Auto now reads the profile page first and the API only as fallback. The Native engine hint says Instagram tends to answer it with 429.
+- **Tests:** 17 engine tests (new: repeating list, profile page first, API fallback).
+- **Release:** v1.0.1 dispatched on `main`.
+
 ## 2026-12-17 · Resilient fetch engine, main swap, v1.0.0
 
 - **Problem from Master:** snapshots got stuck (often at the start) and failed on any short drop in the connection.

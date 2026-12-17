@@ -72,4 +72,6 @@
     <string name="phase_offline">Menunggu internet, maksimal %1$d mnt</string>
     <string name="phase_recover">Memulihkan, lanjut dalam %1$d dtk (%2$d/%3$d)</string>
     <string name="err_unknown">Ada yang salah: %1$s</string>
+    <string name="repeating_other">Instagram terus mengulang halaman followers @%1$s yang sama, jadi daftar ini belum lengkap. Instagram membatasi followers akun lain: untuk daftar lengkap, login sebagai @%1$s lalu pakai Snapshot baru.</string>
+    <string name="repeating_own">Instagram terus mengulang halaman yang sama, jadi daftar ini belum lengkap. Coba Lengkapi nanti.</string>
 </resources>

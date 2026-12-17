@@ -116,6 +116,7 @@ class SnapshotService : Service() {
     @Volatile private var finished = false
     @Volatile private var cancelRequested = false
     @Volatile private var lastNotify = 0L
+    @Volatile private var repeating = false
 
     // What this run has so far, so a recovery continues where it stopped.
     private val followerIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -350,6 +351,10 @@ class SnapshotService : Service() {
             bg { Db.saveCursor(sid, kind, cursor) }
         }
 
+        override fun onRepeating(kind: String) {
+            repeating = true
+        }
+
         override fun onState(state: EngineState) {
             val cur = _live.value ?: return
             publish(
@@ -382,6 +387,8 @@ class SnapshotService : Service() {
                 ContentValues().apply {
                     put("status", Status.DONE)
                     put("complete", r.complete)
+                    // Not an error: tells Result why the snapshot is short (Instagram repeated the list).
+                    if (repeating && !r.complete) put("error_code", "repeating") else putNull("error_code")
                     put("fetched_followers", r.followersFetched)
                     put("fetched_following", r.followingFetched)
                     put("phase", "")
